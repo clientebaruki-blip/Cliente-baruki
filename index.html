@@ -566,7 +566,7 @@ function cart(){
   ${act('zap_avaliacao')?`<div class="sec">⭐ AVALIAÇÃO DO CARDÁPIO <small class="op">OPCIONAL</small></div><select class="f" id="nota"><option value="">Não avaliar</option>${[10,9,8,7,6,5,4,3,2,1,0].map(x=>`<option value="${x}">${x}/10</option>`).join('')}</select>`:''}
   ${isOpen()?'':'<div class="warn cl">🔒 Loja fechada.'+closedTxt()+'</div>'}
   <div style="margin-top:16px"><div class="sum"><span>Subtotal</span><span>${R(sub())}</span></div><div class="sum" id="fr" style="display:none"><span>Entrega</span><span id="fe">R$ 0,00</span></div><div class="sum tot"><span>Total</span><span id="to">${R(sub())}</span></div></div>
-  <button class="go" onclick="send()"><span>Enviar pelo WhatsApp</span><span>💬</span></button>`;
+  <button class="go" onclick="send()"><span>Enviar para o WhatsApp</span><span>💬</span></button>`;
   $('sh').innerHTML=h;$('ov').classList.add('on')}
 function cq(k,d){CART[k].q+=d;if(CART[k].q<1)CART.splice(k,1);upd();cart()}
 function trc(){const b=$('trc'),i=$('tr');if(!b||!i)return;const g=document.querySelector('[name=pg]:checked');if(!g||g.value!=='Dinheiro'||!i.value.trim()){b.style.display='none';return}
