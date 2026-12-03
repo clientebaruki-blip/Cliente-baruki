@@ -285,31 +285,40 @@ const fx=u=>{u=(u||'').trim();if(!/^https:\/\//i.test(u))return '';const m=u.mat
 /* ---- VÍDEOS MP4 (aba Remoto, seção "VÍDEOS MP4"): vídeo nos banners + Aviso 3 em vídeo. Procura as linhas pela CHAVE ou pelo nome do RECURSO. ---- */
 const vFind=f=>{for(const k in K){if(f(k,pl(K[k].a||'')))return k}return ''};
 const vkBanner=()=>vFind((k,a)=>(/video/.test(k)||/VIDEO/.test(a))&&!/aviso/.test(k)&&!/AVISO/.test(a)&&!/repet|loop/.test(k)&&!/REPET/.test(a)),
- vkLoop=()=>vFind((k,a)=>(/video|banner/.test(k)||/VIDEO/.test(a))&&(/repet|loop/.test(k)||/REPET/.test(a))&&!/aviso/.test(k)&&!/AVISO/.test(a)),
+
  vkAviso3=()=>vFind((k,a)=>/aviso_?(3|video)/.test(k)||/AVISO 3/.test(a));
 const vx=u=>{u=(u||'').trim();if(!/^https:\/\//i.test(u))return '';const m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]+)/);return m?'https://drive.google.com/uc?export=download&id='+m[1]:u};
-let VD={u:'',off:0};
-function vidState(){const k=vkBanner(),o=k&&K[k];if(!o)return null;const u=vx(o.v);if(!u||!act(k,o))return null;if(VD.u===u&&VD.off)return null;const lk=vkLoop(),lo=lk&&K[lk],loop=lo?(lo.st!=='DESATIVADO'&&lo.st!=='NAO'):true;return{u,loop}}
-function vidShow(V){const sg='V|'+V.u+'|'+V.loop;if(bs===sg)return;bs=sg;BN=[];clearInterval(bT);bi=0;$('bw').hidden=false;
- $('bt').style.transform='';$('bd').innerHTML='';$('bn').querySelectorAll('.ba').forEach(b=>b.hidden=true);
- $('bt').innerHTML=`<div class="bvw"><video class="bv" src="${esc(V.u)}" muted playsinline autoplay preload="auto" ${V.loop?'loop':''}></video><button class="bvm" type="button" aria-label="Som">🔇</button></div>`;
- const v=$('bt').querySelector('video'),b=$('bt').querySelector('.bvm'),back=()=>{VD={u:V.u,off:1};bs='';banners()};
- v.onerror=back;v.onended=()=>{if(!V.loop)back()};b.onclick=()=>{v.muted=!v.muted;b.textContent=v.muted?'🔇':'🔊';if(v.paused)v.play().catch(()=>{})};
- const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}
+function vidUrl(){const k=vkBanner(),o=k&&K[k];if(!o)return '';const u=vx(o.v);return u&&act(k,o)?u:''}
+let vT;const curVid=()=>{const c=$('bt').children[bi];return c?c.querySelector('video'):null};
 /* troca sozinha a imagem dos banners quando ela for atualizada (ex.: Social Creator) */
 function bnRefresh(){document.querySelectorAll('#bt img').forEach(im=>{const b=im.dataset.s||im.getAttribute('src')||'';if(!/^https:/.test(b))return;im.dataset.s=b;const n=b+(b.includes('?')?'&':'?')+'_r='+Date.now(),t=new Image();t.onload=()=>{if(im.isConnected)im.src=n};t.src=n})}
 setInterval(bnRefresh,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)bnRefresh()});
 /* link ao clicar no banner (aba Remoto, banner_N_clique): aceita https://, http:// ou dominio sem protocolo; vazio = sem link */
 const bnLink=u=>{u=(u||'').trim();if(!u)return '';if(/^https?:\/\//i.test(u))return u;return /^[\w-]+(\.[\w-]+)+([\/?#].*)?$/.test(u)?'https://'+u:''};
-function banners(){const V=vidState();if(V)return vidShow(V);const o=[];
+function banners(){const o=[],vu=vidUrl();
+ if(vu)o.push({v:vu});
  if(on('banners'))for(let i=1;i<=8;i++){const m=K['banner_'+i+'_imagem'],c=K['banner_'+i+'_clique'];if(m&&m.st==='DESATIVADO')continue;
   const s=fx(m&&m.v)||(i<=8?'https://www.socialcreator.com/srv/imgs/seccs/'+(334896+i)+'_ico.png':'');
   if(s)o.push([s,c&&c.st!=='DESATIVADO'?bnLink(c.v):''])}
- const sig=JSON.stringify(o);if(sig===bs)return;bs=sig;BN=o;bi=0;$('bw').hidden=!o.length;
- $('bt').innerHTML=o.map(x=>(x[1]?`<a href="${esc(x[1])}" target="_blank" rel="noopener">`:'<div>')+`<img src="${esc(x[0])}" alt="Banner" onerror="this.parentNode.remove();bm(0)">`+(x[1]?'</a>':'</div>')).join('');
+ const sig=JSON.stringify(o);if(sig===bs)return;bs=sig;BN=o;bi=0;clearTimeout(vT);$('bw').hidden=!o.length;
+ $('bt').innerHTML=o.map(x=>x.v?`<div class="bvw"><video class="bv" src="${esc(x.v)}" muted playsinline preload="auto"></video><button class="bvm" type="button" aria-label="Som">🔇</button></div>`:(x[1]?`<a href="${esc(x[1])}" target="_blank" rel="noopener">`:'<div>')+`<img src="${esc(x[0])}" alt="Banner" onerror="this.parentNode.remove();bm(0)">`+(x[1]?'</a>':'</div>')).join('');
+ $('bt').querySelectorAll('video').forEach(v=>{const w=v.parentNode,b=w.querySelector('.bvm');
+  /* vídeo terminou -> segue para o próximo banner e a rotação continua */
+  v.onended=()=>{clearTimeout(vT);bm(1);rot()};
+  /* vídeo com erro (link quebrado) -> tira o vídeo do carrossel e os banners continuam */
+  v.onerror=()=>{if(w.parentNode!==$('bt'))return;w.remove();if($('bd').lastChild)$('bd').lastChild.remove();if(!$('bt').children.length)$('bw').hidden=true;bm(0);rot()};
+  v.onplaying=()=>clearTimeout(vT);
+  b.onclick=e=>{e.stopPropagation();v.muted=!v.muted;b.textContent=v.muted?'🔇':'🔊';if(v.paused)v.play().catch(()=>{})}});
  $('bd').innerHTML=o.map(()=>'<i></i>').join('');$('bn').querySelectorAll('.ba').forEach(b=>b.hidden=o.length<2);bm(0);rot()}
-function bm(d){const n=$('bt').children.length;if(!n)return;bi=(bi+d+n)%n;$('bt').style.transform='translateX(-'+bi*100+'%)';[...$('bd').children].forEach((e,i)=>e.className=i===bi?'on':'')}
-function rot(){clearInterval(bT);if(BN.length>1)bT=setInterval(()=>bm(1),(num(val('banner_tempo'))||5)*1000)}
+function bm(d){const t=$('bt'),n=t.children.length;if(!n)return;bi=(bi+d+n)%n;t.style.transform='translateX(-'+bi*100+'%)';[...$('bd').children].forEach((e,i)=>e.className=i===bi?'on':'');vPlay()}
+/* ao entrar no slide do vídeo: toca do início e PAUSA a troca automática até ele terminar; ao sair, pausa o vídeo e a troca automática volta */
+function vPlay(){clearTimeout(vT);const k=[...$('bt').children];k.forEach((c,i)=>{const v=c.querySelector('video');if(v&&i!==bi&&!v.paused)v.pause()});
+ const v=curVid();if(!v){rot();return}
+ clearInterval(bT);try{v.currentTime=0}catch(e){}
+ const tp=(num(val('banner_tempo'))||5)*1000,go=()=>{if(curVid()===v&&$('bt').children.length>1){bm(1);rot()}};
+ vT=setTimeout(go,10000);/* se o vídeo não começar em 10s, não trava: segue para o próximo banner */
+ const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{clearTimeout(vT);vT=setTimeout(go,tp)})}
+function rot(){clearInterval(bT);if($('bt').children.length>1&&!curVid())bT=setInterval(()=>bm(1),(num(val('banner_tempo'))||5)*1000)}
 (()=>{let x0=0;const b=$('bn');b.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});b.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40){bm(d<0?1:-1);rot()}})})();
 /* ---- avisos na tela (popup com X): Aviso 1 = mensagem de texto, Aviso 2 = imagem por link. Status: ATIVADO / DESATIVADO / AUTOMÁTICO / MANUAL / AGENDADO ---- */
 const AVK=[['aviso_texto','t'],['aviso_imagem','i']];
