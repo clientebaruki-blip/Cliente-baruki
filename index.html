@@ -301,14 +301,14 @@ function banners(){const o=[],vu=vidUrl();
   const s=fx(m&&m.v)||(i<=8?'https://www.socialcreator.com/srv/imgs/seccs/'+(334896+i)+'_ico.png':'');
   if(s)o.push([s,c&&c.st!=='DESATIVADO'?bnLink(c.v):''])}
  const sig=JSON.stringify(o);if(sig===bs)return;bs=sig;BN=o;bi=0;clearTimeout(vT);$('bw').hidden=!o.length;
- $('bt').innerHTML=o.map(x=>x.v?`<div class="bvw"><video class="bv" src="${esc(x.v)}" muted playsinline preload="auto"></video><button class="bvm" type="button" aria-label="Som">🔇</button></div>`:(x[1]?`<a href="${esc(x[1])}" target="_blank" rel="noopener">`:'<div>')+`<img src="${esc(x[0])}" alt="Banner" onerror="this.parentNode.remove();bm(0)">`+(x[1]?'</a>':'</div>')).join('');
- $('bt').querySelectorAll('video').forEach(v=>{const w=v.parentNode,b=w.querySelector('.bvm');
+ $('bt').innerHTML=o.map(x=>x.v?`<div class="bvw"><video class="bv" src="${esc(x.v)}" muted playsinline preload="auto"></video></div>`:(x[1]?`<a href="${esc(x[1])}" target="_blank" rel="noopener">`:'<div>')+`<img src="${esc(x[0])}" alt="Banner" onerror="this.parentNode.remove();bm(0)">`+(x[1]?'</a>':'</div>')).join('');
+ $('bt').querySelectorAll('video').forEach(v=>{const w=v.parentNode;
   /* vídeo terminou -> segue para o próximo banner e a rotação continua */
   v.onended=()=>{clearTimeout(vT);bm(1);rot()};
   /* vídeo com erro (link quebrado) -> tira o vídeo do carrossel e os banners continuam */
   v.onerror=()=>{if(w.parentNode!==$('bt'))return;w.remove();if($('bd').lastChild)$('bd').lastChild.remove();if(!$('bt').children.length)$('bw').hidden=true;bm(0);rot()};
   v.onplaying=()=>clearTimeout(vT);
-  b.onclick=e=>{e.stopPropagation();v.muted=!v.muted;b.textContent=v.muted?'🔇':'🔊';if(v.paused)v.play().catch(()=>{})}});
+  });
  $('bd').innerHTML=o.map(()=>'<i></i>').join('');$('bn').querySelectorAll('.ba').forEach(b=>b.hidden=o.length<2);bm(0);rot()}
 function bm(d){const t=$('bt'),n=t.children.length;if(!n)return;bi=(bi+d+n)%n;t.style.transform='translateX(-'+bi*100+'%)';[...$('bd').children].forEach((e,i)=>e.className=i===bi?'on':'');vPlay()}
 /* ao entrar no slide do vídeo: toca do início e PAUSA a troca automática até ele terminar; ao sair, pausa o vídeo e a troca automática volta */
