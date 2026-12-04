@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ff6a00">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#ff6a00">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ff6a00">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Lanchonete Baruki — Cardápio</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -160,6 +166,8 @@ html[data-theme=dark]{--bg:#0a0a0b;--t:#f4f4f5;--m:#a1a1aa;--b:#27272a;--ol:colo
 .bc button{margin-top:auto;background:var(--o);color:#fff;border-radius:10px;padding:7px 4px;font-size:11px;font-weight:700}
 .go #gt{white-space:nowrap;margin-left:10px}
 
+.pimg{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:0 0 64px;background:var(--b)}
+.pimg-big{width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -171,13 +179,21 @@ html[data-theme=dark]{--bg:#0a0a0b;--t:#f4f4f5;--m:#a1a1aa;--b:#27272a;--ol:colo
 #onlineDiscretoBtn{display:inline-block;width:18px;height:12px;padding:0;margin:0 0 0 4px;border:0;background:transparent;color:var(--m);opacity:.13;font-size:8px;line-height:12px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s}
 #onlineDiscreto.aberto #onlineDiscretoBtn{transform:rotate(180deg)}
 #onlineDiscretoBox{display:none;line-height:normal;padding:2px 0}
-#onlineDiscreto.aberto #onlineDiscretoBox{display:block}
+#onlineDiscreto.aberto #onlineDiscretoBox{display:block;animation:odIn .3s ease}
+@keyframes odIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.od-card{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 4px;padding:8px 8px 8px 16px;background:linear-gradient(135deg,#fff 0%,var(--ol) 100%);border:1px solid var(--b);border-radius:999px;box-shadow:0 6px 18px color-mix(in srgb,var(--o) 14%,transparent)}
+.od-l{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--t)}
+.od-dot{position:relative;width:10px;height:10px;border-radius:50%;background:#2e9d4f;flex:none}
+.od-dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #2e9d4f;opacity:.5;animation:odPulse 1.6s ease-out infinite}
+@keyframes odPulse{from{transform:scale(.6);opacity:.7}to{transform:scale(1.5);opacity:0}}
+.od-w{flex:none;line-height:0;border-radius:999px;overflow:hidden;box-shadow:0 3px 10px color-mix(in srgb,var(--o) 35%,transparent)}
+.od-w a,.od-w img,.od-w div{border-radius:999px!important;display:block;border:0!important;margin:0!important}
 </style>
 <div class="wrap"><div id="onlineDiscreto">
   <button id="onlineDiscretoBtn" type="button" aria-label="." onclick="document.getElementById('onlineDiscreto').classList.toggle('aberto')">&#9660;</button>
-  <div id="onlineDiscretoBox">
-<script id="_waubl2">var _wau = _wau || []; _wau.push(["dynamic", "fm0z84rdlg", "bl2", "c4302bffffff", "small"]);</script><script async src="https://waust.at/d.js"></script>
-  </div>
+  <div id="onlineDiscretoBox"><div class="od-card"><div class="od-l"><span class="od-dot"></span><span>Pessoas online agora</span></div><div class="od-w">
+<script id="_waubl2">var _wau = _wau || []; _wau.push(["dynamic", "fm0z84rdlg", "bl2", "ff6a00ffffff", "small"]);</script><script async src="https://waust.at/d.js"></script>
+  </div></div></div>
 </div></div>
 <div class="wrap"><div id="vd" hidden></div></div>
 <div class="wrap"><div class="warn" id="av" hidden style="margin-top:14px"></div></div>
@@ -198,7 +214,7 @@ const SPECIAL=P0.find(x=>x.special);
 let P=[],ORD=[],CI={},CL={},CR={},CLB={},CATS=[],OFF={},K={},REG=[['Floriano',5],['Nova Floresta',10]],CFG={a:1080,f:1350,d:[2,3,4,5,6]};
 let EX={Bacon:8,Calabresa:8,Frango:8,'Carne Moída':8,Ovo:4,Presunto:4,Mussarela:4,Cheddar:4,Catupiry:4,Salsicha:4,Hambúrguer:10,Alcatra:10,'Filé de Frango':10,Milho:4,Tomate:2,Alface:2,Cebola:2,'Ovo de Codorna':4};
 /* >>> LINK DA PLANILHA: cole aqui o ID (trecho entre /d/ e /edit na URL do Google Sheets) <<< */
-const SID='1D_tWOoXMskmAIWcpmznouK9x1DPLCSIId1WYl1iju7s';
+const SID='1y8z1mkV01dwif82ozQg17hVCf42nhJiVGuxZfsQS-WE';
 let HADP=false,C='lanches',Q='',CART=[],O={},cur=null;
 const $=id=>document.getElementById(id);
 const R=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
@@ -265,11 +281,11 @@ const gv=tab=>gvCsv(tab).then(r=>{LOG[tab]='ok (csv)';return r},e1=>gvJsonp(tab)
 const HD=(rows,t)=>{const i=rows.findIndex(r=>r.some(c=>t(pl(c))));return i<0?null:rows.slice(i)};
 const LK={"NOME DA LOJA": "nome_loja", "WHATSAPP DA LOJA — BOTAO DE CONTATO (SO NUMEROS)": "whatsapp", "COR PRINCIPAL": "cor_principal", "LOJA ABERTA/FECHADA": "loja", "HORARIO DE ABERTURA": "loja_abre", "HORARIO DE FECHAMENTO": "loja_fecha", "DIAS DE FUNCIONAMENTO": "loja_dias", "AVISO NO TOPO (TEXTO EM VALOR)": "aviso", "BANNERS (LIGA/DESLIGA GERAL)": "banners", "SEGUNDOS ENTRE BANNERS": "banner_tempo", "BANNER 1 — LINK DA IMAGEM": "banner_1_imagem", "BANNER 2 — LINK DA IMAGEM": "banner_2_imagem", "BANNER 3 — LINK DA IMAGEM": "banner_3_imagem", "BANNER 4 — LINK DA IMAGEM": "banner_4_imagem", "BANNER 5 — LINK DA IMAGEM": "banner_5_imagem", "BANNER 6 — LINK DA IMAGEM": "banner_6_imagem", "BANNER 7 — LINK DA IMAGEM": "banner_7_imagem", "BANNER 8 — LINK DA IMAGEM": "banner_8_imagem", "BANNER 1 — LINK AO CLICAR": "banner_1_clique", "BANNER 2 — LINK AO CLICAR": "banner_2_clique", "BANNER 3 — LINK AO CLICAR": "banner_3_clique", "BANNER 4 — LINK AO CLICAR": "banner_4_clique", "BANNER 5 — LINK AO CLICAR": "banner_5_clique", "BANNER 6 — LINK AO CLICAR": "banner_6_clique", "BANNER 7 — LINK AO CLICAR": "banner_7_clique", "BANNER 8 — LINK AO CLICAR": "banner_8_clique", "SOM DE CLIQUE (CLIENTE LIGA/DESLIGA EM CONFIGURACOES)": "som_clique", "TEMA DIA/NOITE (MANUAL = CLIENTE ESCOLHE; AUTOMATICO = NOITE 18:00–06:00)": "tema", "BARRA DE BUSCA": "busca", "BOTAO WHATSAPP EM CONFIGURACOES": "contato_whatsapp", "INSTAGRAM (@USUARIO OU LINK)": "instagram", "FACEBOOK (USUARIO OU LINK)": "facebook", "COMER NO LOCAL": "comer_no_local", "RETIRADA NO BALCAO": "retirada", "PROMOCAO (LIGA/DESLIGA GERAL)": "promocao", "AVISO 1 — MENSAGEM NA TELA (VALOR = TEXTO)": "aviso_texto", "AVISO 2 — IMAGEM NA TELA (VALOR = LINK DA IMAGEM)": "aviso_imagem", "PAGAMENTO PIX": "pagamento_pix", "PAGAMENTO CARTAO": "pagamento_cartao", "PAGAMENTO DINHEIRO": "pagamento_dinheiro", "SUGESTAO DE BEBIDA NO CARRINHO": "sugestao_bebida", "PRECO DA BORDA RECHEADA (R$)": "borda_preco", "RECHEIOS DA BORDA (SEPARE POR VIRGULA)": "borda_recheios", "PIZZA 2 SABORES P — PRECO COMUM (R$)": "pizza2_p_comum", "PIZZA 2 SABORES P — PRECO ESPECIAL (R$)": "pizza2_p_especial", "PIZZA 2 SABORES G — PRECO COMUM (R$)": "pizza2_g_comum", "PIZZA 2 SABORES G — PRECO ESPECIAL (R$)": "pizza2_g_especial", "WHATSAPP QUE RECEBE OS PEDIDOS (SO NUMEROS; VAZIO = USA O DA LOJA)": "whatsapp_pedido", "PEDIDO WHATSAPP — TITULO (VALOR = TEXTO)": "zap_titulo", "PEDIDO WHATSAPP — MARCADOR (SIMBOLO NO INICIO DAS LINHAS)": "zap_marcador", "PEDIDO WHATSAPP — LINHA SEPARADORA DOS ITENS": "zap_separador", "PEDIDO WHATSAPP — CLIENTE (VALOR = NOME DO CAMPO)": "zap_cliente", "PEDIDO WHATSAPP — ENTREGA": "zap_entrega", "PEDIDO WHATSAPP — ENDERECO": "zap_endereco", "PEDIDO WHATSAPP — NUMERO": "zap_numero", "PEDIDO WHATSAPP — PAGAMENTO": "zap_pagamento", "PEDIDO WHATSAPP — LISTA DE ITENS (VALOR = TITULO)": "zap_itens", "PEDIDO WHATSAPP — MOSTRAR PRECO EM CADA ITEM": "zap_preco_item", "PEDIDO WHATSAPP — RESUMO (VALOR = TITULO)": "zap_resumo", "PEDIDO WHATSAPP — SUBTOTAL NO RESUMO": "zap_subtotal", "PEDIDO WHATSAPP — TOTAL": "zap_total", "PEDIDO WHATSAPP — DINHEIRO RECEBIDO (SO APARECE SE O CLIENTE INFORMAR O TROCO)": "zap_troco", "PEDIDO WHATSAPP — TROCO DO CLIENTE": "zap_troco_cliente", "PEDIDO WHATSAPP — AVALIACAO DO CARDAPIO (CAMPO NO CARRINHO)": "zap_avaliacao", "WHATSAPP (SO NUMEROS)": "whatsapp"};
 function parseP(rows){const h=(rows[0]||[]).map(pl),ix=f=>h.findIndex(f);
- const n=ix(x=>x==='PRODUTO'||x==='NOME'),c=ix(x=>x==='CATEGORIA'),p=ix(x=>x.startsWith('PRECO')&&!/\bG\b|GRANDE|ORIGINAL|\bDE\b/.test(x)),g=ix(x=>x==='PRECO G'||x==='PRECO GRANDE'),po=ix(x=>x.startsWith('PRECO ORIGINAL')||x.startsWith('PRECO DE ')),d=ix(x=>x==='DESCRICAO'),ig=ix(x=>x==='INGREDIENTES'),gr=ix(x=>x==='GRUPO'),a=ix(x=>x==='ATIVO'||x==='ATIVA'),pi=ix(x=>x==='INICIO'),pf=ix(x=>x==='FIM'),pd=ix(x=>x==='DIAS');
+ const n=ix(x=>x==='PRODUTO'||x==='NOME'),c=ix(x=>x==='CATEGORIA'),p=ix(x=>x.startsWith('PRECO')&&!/\bG\b|GRANDE|ORIGINAL|\bDE\b/.test(x)),g=ix(x=>x==='PRECO G'||x==='PRECO GRANDE'),po=ix(x=>x.startsWith('PRECO ORIGINAL')||x.startsWith('PRECO DE ')),d=ix(x=>x==='DESCRICAO'),ig=ix(x=>x==='INGREDIENTES'),gr=ix(x=>x==='GRUPO'),im=ix(x=>x.startsWith('IMAGEM')||x.startsWith('FOTO')),a=ix(x=>x==='ATIVO'||x==='ATIVA'),pi=ix(x=>x==='INICIO'),pf=ix(x=>x==='FIM'),pd=ix(x=>x==='DIAS');
  if(n<0||c<0||p<0)return null;const o=[],cl={};
  rows.slice(1).forEach((r,i)=>{const nome=(r[n]||'').trim(),pr=num(r[p]);if(!nome||isNaN(pr))return;
   const cat=sg(r[c]),pg=g>=0?num(r[g]):NaN;if(!cat)return;cl[cat]=(r[c]||'').trim();
-  o.push({id:cat+'_'+i,cat,name:nome,price:pr,desc:d>=0?(r[d]||'').trim():'',ingredients:ig>=0?(r[ig]||'').split(/[,;]/).map(s=>s.trim()).filter(Boolean):[],group:gr>=0?(r[gr]||'').trim():'',sizePrices:pg>0,priceG:pg>0?pg:0,old:po>=0&&!isNaN(num(r[po]))?num(r[po]):0,st:a>=0?pl(r[a]):'',i:pi>=0?r[pi]:'',f:pf>=0?r[pf]:'',d:pd>=0?r[pd]:''})});
+  o.push({id:cat+'_'+i,cat,name:nome,price:pr,desc:d>=0?(r[d]||'').trim():'',ingredients:ig>=0?(r[ig]||'').split(/[,;]/).map(s=>s.trim()).filter(Boolean):[],group:gr>=0?(r[gr]||'').trim():'',img:im>=0?fx(r[im]):'',sizePrices:pg>0,priceG:pg>0?pg:0,old:po>=0&&!isNaN(num(r[po]))?num(r[po]):0,st:a>=0?pl(r[a]):'',i:pi>=0?r[pi]:'',f:pf>=0?r[pf]:'',d:pd>=0?r[pd]:''})});
  return o.length?{o,cl}:null}
 function parseK(rows){const k={},reg=[],off={},img={};let n=0;
  const hi=rows.findIndex(r=>r.some(c=>pl(c)==='CHAVE')),H=hi<0?[]:rows[hi].map(pl),col=(nm,d)=>{const x=H.indexOf(nm);return x<0?d:x},cR=col('RECURSO',0),cS=col('STATUS',1),cV=col('VALOR',2),cK=col('CHAVE',3),cI=col('INICIO',4),cF=col('FIM',5),cD=col('DIAS',6);
@@ -284,10 +300,12 @@ let FIRST=1;let BN=[],bi=0,bT,bs='';
 const fx=u=>{u=(u||'').trim();if(!/^https:\/\//i.test(u))return '';const m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([\w-]+)/);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1600':u};
 /* ---- VÍDEOS MP4 (aba Remoto, seção "VÍDEOS MP4"): vídeo nos banners + Aviso 3 em vídeo. Procura as linhas pela CHAVE ou pelo nome do RECURSO. ---- */
 const vFind=f=>{for(const k in K){if(f(k,pl(K[k].a||'')))return k}return ''};
-const vkBanner=()=>vFind((k,a)=>(/video/.test(k)||/VIDEO/.test(a))&&!/aviso/.test(k)&&!/AVISO/.test(a)&&!/repet|loop/.test(k)&&!/REPET/.test(a)),
+const vkBanner=()=>K.video_banner?'video_banner':vFind((k,a)=>(/video/.test(k)||/VIDEO/.test(a))&&!/aviso/.test(k)&&!/AVISO/.test(a)&&!/repet|loop/.test(k)&&!/REPET/.test(a)&&!/video_banner_\d/.test(k)&&!/VIDEO\s*[2-9]/.test(a)),
 
- vkAviso3=()=>vFind((k,a)=>/aviso_?(3|video)/.test(k)||/AVISO 3/.test(a));
+ vkAviso3=()=>K.aviso_video?'aviso_video':vFind((k,a)=>(/aviso_?(3|video)/.test(k)&&!/aviso_video_\d/.test(k))||/AVISO 3/.test(a));
 const vx=u=>{u=(u||'').trim();if(!/^https:\/\//i.test(u))return '';const m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]+)/);return m?'https://drive.google.com/uc?export=download&id='+m[1]:u};
+const isVid=u=>/^https:\/\/[^\s]+\.(mp4|webm|m4v|mov)(\?[^\s]*)?(#[^\s]*)?$/i.test((u||'').trim());
+function vidUrls(){const r=[],u0=vidUrl();if(u0)r.push(u0);for(let i=2;i<=6;i++){const k='video_banner_'+i,o=K[k];if(!o)continue;const u=vx(o.v);if(u&&act(k,o))r.push(u)}return r}
 function vidUrl(){const k=vkBanner(),o=k&&K[k];if(!o)return '';const u=vx(o.v);return u&&act(k,o)?u:''}
 let vT;const curVid=()=>{const c=$('bt').children[bi];return c?c.querySelector('video'):null};
 /* troca sozinha a imagem dos banners quando ela for atualizada (ex.: Social Creator) */
@@ -295,9 +313,10 @@ function bnRefresh(){document.querySelectorAll('#bt img').forEach(im=>{const b=i
 setInterval(bnRefresh,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)bnRefresh()});
 /* link ao clicar no banner (aba Remoto, banner_N_clique): aceita https://, http:// ou dominio sem protocolo; vazio = sem link */
 const bnLink=u=>{u=(u||'').trim();if(!u)return '';if(/^https?:\/\//i.test(u))return u;return /^[\w-]+(\.[\w-]+)+([\/?#].*)?$/.test(u)?'https://'+u:''};
-function banners(){const o=[],vu=vidUrl();
- if(vu)o.push({v:vu});
+function banners(){const o=[];
+ vidUrls().forEach(u=>o.push({v:u}));
  if(on('banners'))for(let i=1;i<=8;i++){const m=K['banner_'+i+'_imagem'],c=K['banner_'+i+'_clique'];if(m&&m.st==='DESATIVADO')continue;
+  if(m&&isVid(m.v)){o.push({v:vx(m.v)});continue}
   const s=fx(m&&m.v)||(i<=8?'https://www.socialcreator.com/srv/imgs/seccs/'+(334896+i)+'_ico.png':'');
   if(s)o.push([s,c&&c.st!=='DESATIVADO'?bnLink(c.v):''])}
  const sig=JSON.stringify(o);if(sig===bs)return;bs=sig;BN=o;bi=0;clearTimeout(vT);$('bw').hidden=!o.length;
@@ -324,7 +343,7 @@ function rot(){clearInterval(bT);if($('bt').children.length>1&&!curVid())bT=setI
 const AVK=[['aviso_texto','t'],['aviso_imagem','i']];
 function avStore(m){try{return JSON.parse((m?localStorage:sessionStorage).bk_av||'[]')}catch(e){return[]}}
 function avSave(m,a){try{(m?localStorage:sessionStorage).bk_av=JSON.stringify(a.slice(-30))}catch(e){}}
-const AVBAD=new Set();function AVL(){const v=vkAviso3();return v&&!AVK.some(x=>x[0]===v)?[...AVK,[v,'v']]:AVK}
+const AVBAD=new Set();function AVL(){const v=vkAviso3(),L=v&&!AVK.some(x=>x[0]===v)?[...AVK,[v,'v']]:[...AVK];for(let i=2;i<=6;i++){const k='aviso_video_'+i;if(K[k])L.push([k,'v'])}return L}
 function avList(){const o=[];AVL().forEach(([k,t])=>{const e=K[k];if(!e||!act(k))return;const c=t==='t'?(e.v||'').trim():t==='v'?vx(e.v):fx(e.v);if(!c)return;const m=e.st==='MANUAL',sig=k+'|'+c;if(AVBAD.has(sig)||avStore(m).includes(sig))return;o.push({k,t,c,m,sig})});return o}
 /* ---- Versículo do dia (aba Remoto, linha "Versículo do dia"). 200 mensagens, uma por dia. Só a planilha liga/desliga; o cliente não tem botão. ---- */
 const VERSICULO_PADRAO=false; /* false = desligado quando a linha não existe na planilha; true = ligado */
@@ -343,7 +362,7 @@ function avisos(){const L=avList(),cur=document.getElementById('avp');if(!L.leng
  if(a.t==='v'){const vv=d.querySelector('video');vv.onerror=()=>{AVBAD.add(a.sig);d.remove()};const pr=vv.play();if(pr&&pr.catch)pr.catch(()=>{})}}
 function apply(){
  const CO={LARANJA:'#ff6a00',VERMELHO:'#e53935',VERDE:'#2e9d4f',AZUL:'#1d6fe5',ROXO:'#7c3aed',ROSA:'#db2777',AMARELO:'#f5a300'},cv=val('cor_principal'),cc=/^#[0-9a-f]{6}$/i.test(cv)?cv:CO[pl(cv)]||'#ff6a00';
- document.documentElement.style.setProperty('--o',cc);document.querySelector('meta[name=theme-color]').content=cc;
+ document.documentElement.style.setProperty('--o',cc);document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=cc);
  const nn=val('nome_loja')||'LANCHONETE BARUKI',w=nn.split(' ');$('br').innerHTML=esc(w[0])+'<small>'+esc(w.slice(1).join(' '))+'</small>';document.title=nn+' — Cardápio';
  const wa=val('whatsapp').replace(/\D/g,'');if(wa.length>=10)WA=wa;
  const hm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s);return m?m[1]*60+ +m[2]:null},a=hm(val('loja_abre')),f=hm(val('loja_fecha'));CFG.a=a==null?1080:a;CFG.f=f==null?1350:f;
@@ -403,7 +422,7 @@ function card(p,lab){
   pr=two?'Monte sua combinação':(p.sizePrices||p.price>0?priceTxt(p):'Consulte'),
   btn=two?'MONTAR PIZZA':(p.price>0||p.sizePrices?'ADICIONAR':'VER OPÇÕES'),
   ic=p.cat==='bebidas'?(BI[grpOf(p)]||''):'';
- return `<div class="row"><div class="tx">${lab?`<small class="cl">${esc(lab)}</small>`:''}<b>${ic?ic+' ':''}${esc(dispName(p))}</b>${p.desc?`<p>${esc(p.desc)}</p>`:''}<div class="pr">${pr}</div></div><div class="ca"><div class="pq"><button onclick="cqd('${id}',-1)" aria-label="Diminuir quantidade">−</button><b data-cq="${id}">${cqn(id)}</b><button onclick="cqd('${id}',1)" aria-label="Aumentar quantidade">+</button></div><button class="ad" onclick="addCard('${id}')">${btn}</button></div></div>`}
+ return `<div class="row">${p.img?`<img class="pimg" src="${esc(p.img)}" alt="" loading="lazy" onerror="this.remove()">`:''}<div class="tx">${lab?`<small class="cl">${esc(lab)}</small>`:''}<b>${ic?ic+' ':''}${esc(dispName(p))}</b>${p.desc?`<p>${esc(p.desc)}</p>`:''}<div class="pr">${pr}</div></div><div class="ca"><div class="pq"><button onclick="cqd('${id}',-1)" aria-label="Diminuir quantidade">−</button><b data-cq="${id}">${cqn(id)}</b><button onclick="cqd('${id}',1)" aria-label="Aumentar quantidade">+</button></div><button class="ad" onclick="addCard('${id}')">${btn}</button></div></div>`}
 const nz=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function srch(q){
  const k=nz(q),m=P.filter(p=>nz([p.name,p.desc,p.cat,p.group,CSRCH[p.cat]||CL[p.cat]||'',...(p.ingredients||[])].join(' ')).includes(k));
@@ -442,7 +461,7 @@ function show(id){
  const p=P.find(x=>x.id===id);if(!p)return;if(p.special)return show2();
  cur=p;const ig=p.ingredients||[],ad=Object.keys(EX).filter(x=>!ig.includes(x)),pz=p.cat==='pizzas';
  O={size:'',qty:cqn(id),rm:[],ex:{},borda:0,rech:'',obs:''};
- let h=`<div class="sh-h"><h3>${esc(dispName(p))}</h3><button class="x" onclick="closeS()">×</button></div>${p.desc?`<p class="dsc">${esc(p.desc)}</p>`:''}<div class="pr" style="margin:0 0 4px">${p.price>0||p.sizePrices?priceTxt(p):'Consulte'}</div>`;
+ let h=`${p.img?`<img class="pimg-big" src="${esc(p.img)}" alt="" onerror="this.remove()">`:''}<div class="sh-h"><h3>${esc(dispName(p))}</h3><button class="x" onclick="closeS()">×</button></div>${p.desc?`<p class="dsc">${esc(p.desc)}</p>`:''}<div class="pr" style="margin:0 0 4px">${p.price>0||p.sizePrices?priceTxt(p):'Consulte'}</div>`;
  if(p.sizePrices)h+=`<div class="sec">TAMANHO</div>`+['P','G'].map(s=>`<label class="opt"><input type="radio" name="sz" value="${s}" onchange="O.size=this.value;tot()"> Pizza ${s}<small>${R(s==='P'?p.price:p.priceG)}</small></label>`).join('');
  if(pz)h+=bordaH()+'<div id="pzt" class="pzt"></div>';
  if(ig.length)h+=`<button class="tgl" type="button" onclick="tgb('rmb')">− REMOVER INGREDIENTES <span>▼</span></button><div id="rmb" class="tbx"><p class="dsc">Escolha os ingredientes que deseja remover deste item.</p>${ig.map(i=>`<label class="opt"><input type="checkbox" value="${esc(i)}" onchange="tg(O.rm,this.value,this.checked)"> Remover ${esc(i)}</label>`).join('')}</div>`;
@@ -623,7 +642,7 @@ function cfg(){setN(3);const d=darkNow(),ig=lk('instagram','https://www.instagra
  $('sh').innerHTML=`<div class="sh-h"><h3>Configurações</h3><button class="x" onclick="closeS()">×</button></div>`+
  (K.som_clique&&K.som_clique.st==='DESATIVADO'?'':`<div class="set"><span>🔔 Som de clique<br><small>Som suave ao tocar nos botões</small></span><label class="sw"><input type="checkbox" ${pref('som')?'checked':''} onchange="localStorage.bk_som=this.checked?1:0;if(this.checked)clk(1)"><i></i></label></div>`)+
  (manualTema()?`<button class="set" onclick="toggleTema()"><span>${d?'🌙 Modo noite':'☀️ Modo dia'}<br><small>Toque para mudar para ${d?'DIA':'NOITE'}</small></span><b>${d?'☀️':'🌙'}</b></button>`:`<div class="set"><span>${d?'🌙 Modo noite':'☀️ Modo dia'}<br><small>Automático</small></span></div>`)+
- `<div class="sec">FALE COM A GENTE</div>`+L('contato_whatsapp','💬','WhatsApp','https://wa.me/'+WA)+L('instagram','📷','Instagram',ig)+L('facebook','👍','Facebook',fb)+endCfg();
+ `<div class="sec">FALE COM A GENTE</div>`+L('contato_whatsapp','💬','WhatsApp','https://wa.me/'+(val('whatsapp_suporte').replace(/\D/g,'').length>=10?val('whatsapp_suporte').replace(/\D/g,''):WA))+L('instagram','📷','Instagram',ig)+L('facebook','👍','Facebook',fb)+endCfg();
  $('ov').classList.add('on')}
 function hist(){let h=[];try{h=JSON.parse(localStorage.bk_h||'[]')}catch(x){}
   $('sh').innerHTML=`<div class="sh-h"><h3>Meus pedidos</h3><button class="x" onclick="closeS()">×</button></div>`+(h.length?h.map(o=>`<div class="ci"><div><b>${new Date(o.t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</b><p>${esc(o.items.join('\n'))}</p></div><b style="color:var(--o)">${R(o.total)}</b></div>`).join(''):'<div class="empty">Nenhum pedido enviado ainda.</div>');
