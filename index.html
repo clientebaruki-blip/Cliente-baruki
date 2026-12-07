@@ -179,6 +179,19 @@ html[data-theme=dark]{--bg:#0a0a0b;--t:#f4f4f5;--m:#a1a1aa;--b:#27272a;--ol:colo
 #slg{max-width:640px;margin:8px auto 0;font-size:calc(13px + var(--aj-slogan,0px));font-weight:500;opacity:.92;line-height:1.35}
 #rdp{max-width:640px;margin:26px auto 0;padding:0 16px;text-align:center;font-size:calc(12px + var(--aj-rodape,0px));color:var(--m);line-height:1.5;white-space:pre-line}
 </style>
+<style id="cardapio-3d">
+/* 3D do cardápio: selo aberto/fechado, botão adicionar e cards dos produtos */
+.st{background-image:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0) 52%,rgba(0,0,0,.14));border-top:1px solid rgba(255,255,255,.38);border-bottom:3px solid rgba(0,0,0,.28);text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.add{background-image:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0) 55%,rgba(0,0,0,.10));border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 0 color-mix(in srgb,var(--o) 55%,#000),0 10px 16px -4px rgba(0,0,0,.35);text-shadow:0 1px 1px rgba(0,0,0,.25);transition:transform .12s ease,box-shadow .12s ease}
+.add:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 0 color-mix(in srgb,var(--o) 55%,#000),0 3px 6px -2px rgba(0,0,0,.35)}
+.row{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),var(--card,var(--bg));border:1px solid var(--b);border-radius:18px;padding:14px 12px;margin-top:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 0 color-mix(in srgb,var(--t) 9%,transparent),0 16px 24px -18px rgba(0,0,0,.5);transition:transform .15s ease,box-shadow .15s ease}
+.row:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 1px 0 color-mix(in srgb,var(--t) 9%,transparent),0 8px 14px -12px rgba(0,0,0,.5)}
+.row .pimg{border-radius:14px;box-shadow:0 8px 14px -6px rgba(0,0,0,.5)}
+@media(prefers-reduced-motion:reduce){.add,.row{transition:none}}
+/* espaço da mensagem bíblica = espaço do banner (18px acima e abaixo) */
+#vd{margin-top:4px}
+.search[hidden]+.cats{margin-top:14px}
+</style>
 </head>
 <body>
 <header><div class="top"><div class="brand" id="br">LANCHONETE<small>BARUKI</small></div><div><button class="hb" onclick="hist()">🧾 Pedidos</button></div></div><div id="slg" hidden></div></header>
@@ -270,8 +283,58 @@ function siteUI(){let el=$('sfc');
  if(siteFechado()&&!manut()){const o=K.site_fechado,vv=siteVolta(),raw=(o.v||'').trim()||'Estamos fechados',inT=/\{volta\}/.test(raw),tt=raw.replace(/\{volta\}/g,vv),
   sub=inT?'':(vv||'Voltamos em breve!'),fn=(o.st==='AUTOMATICO'&&$('hd')&&$('hh')&&$('hd').textContent&&$('hh').textContent)?'Funcionamento: '+$('hd').textContent+', '+$('hh').textContent:'',
   sig=tt+'|'+sub+'|'+fn;
-  if(!el){el=document.createElement('div');el.id='sfc';el.style.cssText='position:fixed;inset:0;z-index:998;background:var(--bg);color:var(--t);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px';document.body.appendChild(el)}
-  if(el.dataset.sig!==sig){el.dataset.sig=sig;el.innerHTML='<div style="font-size:56px">🔒</div><h2 style="margin:12px 0 6px;color:var(--o)">'+esc(tt)+'</h2>'+(sub?'<p style="color:var(--m);font-size:15px;font-weight:600">'+esc(sub)+'</p>':'')+(fn?'<p style="color:var(--m);font-size:13px;margin-top:8px">'+esc(fn)+'</p>':'')}
+  if(!el){el=document.createElement('div');el.id='sfc';el.className='sfc';if(!$('sfcCss')){const st=document.createElement('style');st.id='sfcCss';st.textContent=`.sfc{position:fixed;inset:0;z-index:998;display:flex;overflow:auto;padding:24px;color:var(--t);perspective:1000px;background:var(--bg);background:radial-gradient(100% 55% at 50% 0%,color-mix(in srgb,var(--o) 18%,var(--bg)) 0%,var(--bg) 72%)}
+.sfc .bgl{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.sfc .sp{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),color-mix(in srgb,var(--o) 80%,#fff) 28%,var(--o) 55%,color-mix(in srgb,var(--o) 45%,#000) 100%);box-shadow:0 14px 24px -8px color-mix(in srgb,var(--o) 60%,transparent);opacity:.85;animation:sfcBob var(--d) ease-in-out infinite}
+.sfc .sp:nth-child(odd){filter:blur(1.5px);opacity:.55}
+.sfc .rg{position:absolute;left:50%;top:50%;border-radius:50%;border:2px solid color-mix(in srgb,var(--o) 50%,transparent);transform-style:preserve-3d}
+.sfc .r1{width:420px;height:420px;margin:-210px 0 0 -210px;animation:sfcRg1 16s linear infinite}
+.sfc .r2{width:300px;height:300px;margin:-150px 0 0 -150px;border-style:dashed;animation:sfcRg2 12s linear infinite}
+.sfc .en{position:relative;width:100%;max-width:360px;margin:auto;padding-top:54px;transform-style:preserve-3d;animation:sfcIn .9s cubic-bezier(.2,.8,.2,1) both}
+.sfc .tl{position:relative;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out}
+.sfc .cd{position:relative;padding:62px 24px 26px;text-align:center;border-radius:26px;transform-style:preserve-3d;background:linear-gradient(160deg,color-mix(in srgb,var(--t) 7%,var(--bg)),color-mix(in srgb,var(--t) 2%,var(--bg)));border:1px solid color-mix(in srgb,var(--t) 14%,transparent);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 2px 0 color-mix(in srgb,var(--o) 40%,transparent),0 30px 60px -26px rgba(0,0,0,.5);animation:sfcFloat 6s ease-in-out infinite alternate}
+.sfc .cd:before{content:"";position:absolute;inset:0;border-radius:26px;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.28) 50%,transparent 62%);background-size:260% 100%;animation:sfcShine 5.5s ease-in-out infinite}
+.sfc .gs{position:absolute;left:12%;right:12%;bottom:-42px;height:26px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.4),transparent 70%);filter:blur(6px);animation:sfcGs 6s ease-in-out infinite alternate}
+.sfc .cw{position:absolute;left:50%;top:-52px;width:96px;height:96px;margin-left:-48px;transform-style:preserve-3d;transform:translateZ(70px)}
+.sfc .cw:before{content:"";position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--o) 55%,transparent),transparent 68%);filter:blur(6px);transform:translateZ(-20px)}
+.sfc .coin{position:relative;width:96px;height:96px;transform-style:preserve-3d;animation:sfcSpin 8s ease-in-out infinite}
+.sfc .ed,.sfc .fc{position:absolute;inset:0;border-radius:50%}
+.sfc .ed{background:linear-gradient(180deg,color-mix(in srgb,var(--o) 70%,#fff),color-mix(in srgb,var(--o) 50%,#000))}
+.sfc .fc{display:flex;align-items:center;justify-content:center;color:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(circle at 30% 24%,color-mix(in srgb,var(--o) 55%,#fff),var(--o) 55%,color-mix(in srgb,var(--o) 68%,#000));box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--o) 80%,#000),inset 0 0 0 7px rgba(255,255,255,.35)}
+.sfc .fc svg{width:44px;height:44px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.sfc .ft{transform:translateZ(7px)}
+.sfc .bk{transform:rotateY(180deg) translateZ(7px)}
+.sfc .bg{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.14em;color:#fff;background:linear-gradient(180deg,#ef5358,#c92e33);box-shadow:0 5px 0 #8f1f23,0 12px 18px -4px rgba(201,46,51,.55);--z:34px;transform:translateZ(34px);animation:sfcUp .8s .15s cubic-bezier(.2,.8,.2,1) both}
+.sfc .bg i{width:7px;height:7px;border-radius:50%;background:#fff;animation:sfcBlink 1.6s ease-in-out infinite}
+.sfc h2{margin:20px 0 0;font-size:29px;line-height:1.15;font-weight:800;letter-spacing:-.01em;color:var(--o);--z:48px;transform:translateZ(48px);text-shadow:0 2px 8px color-mix(in srgb,var(--o) 28%,transparent);animation:sfcUp .8s .25s cubic-bezier(.2,.8,.2,1) both}
+.sfc .ln{width:46px;height:4px;border-radius:4px;margin:20px auto 20px;background:var(--o);box-shadow:0 4px 0 color-mix(in srgb,var(--o) 55%,#000);--z:30px;transform:translateZ(30px);animation:sfcUp .8s .33s cubic-bezier(.2,.8,.2,1) both}
+.sfc .inf{text-align:left;border-radius:18px;overflow:hidden;border:1px solid color-mix(in srgb,var(--t) 12%,transparent);background:color-mix(in srgb,var(--bg) 70%,transparent);box-shadow:0 14px 26px -14px rgba(0,0,0,.45);--z:24px;transform:translateZ(24px);animation:sfcUp .8s .4s cubic-bezier(.2,.8,.2,1) both}
+.sfc .rw{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.sfc .rw+.rw{border-top:1px solid color-mix(in srgb,var(--t) 10%,transparent)}
+.sfc .rw svg{flex:none;width:34px;height:34px;padding:7px;border-radius:11px;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--o) 70%,#fff),var(--o) 60%,color-mix(in srgb,var(--o) 65%,#000));box-shadow:0 4px 0 color-mix(in srgb,var(--o) 50%,#000),0 8px 12px -4px color-mix(in srgb,var(--o) 60%,transparent)}
+.sfc .rw b{display:block;font-size:15px;font-weight:700;color:var(--t);line-height:1.3}
+.sfc .rw small{display:block;font-size:12px;color:var(--m);margin-top:2px}
+@keyframes sfcIn{from{opacity:0;transform:translateY(30px) rotateX(24deg) scale(.92)}to{opacity:1;transform:none}}
+@keyframes sfcUp{from{opacity:0;transform:translateY(18px) translateZ(0)}to{opacity:1;transform:translateZ(var(--z))}}
+@keyframes sfcFloat{0%{transform:translateY(0) rotateX(3deg) rotateY(-5deg)}100%{transform:translateY(-8px) rotateX(-3deg) rotateY(5deg)}}
+@keyframes sfcGs{0%{transform:scale(1);opacity:.9}100%{transform:scale(.86);opacity:.6}}
+@keyframes sfcShine{0%,15%{background-position:130% 0}60%,100%{background-position:-30% 0}}
+@keyframes sfcSpin{0%{transform:rotateX(12deg) rotateY(0)}50%{transform:rotateX(-6deg) rotateY(180deg)}100%{transform:rotateX(12deg) rotateY(360deg)}}
+@keyframes sfcBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-20px) scale(1.06)}}
+@keyframes sfcRg1{from{transform:rotateX(68deg) rotateZ(0)}to{transform:rotateX(68deg) rotateZ(360deg)}}
+@keyframes sfcRg2{from{transform:rotateY(70deg) rotateZ(360deg)}to{transform:rotateY(70deg) rotateZ(0)}}
+@keyframes sfcBlink{0%,100%{opacity:1}50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.sfc *,.sfc *:before,.sfc *:after{animation:none!important;transition:none!important}}`;document.head.appendChild(st)}document.body.appendChild(el)}
+  if(el.dataset.sig!==sig){el.dataset.sig=sig;
+   const I=(d,c)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${c||1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`,
+   store='<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/>',
+   lock='<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+   clk='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+   cal='<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+   ed=Array.from({length:9},(_,k)=>`<i class="ed" style="transform:translateZ(${(k-4)*1.5}px)"></i>`).join(''),
+   sph=[[6,12,34,0,9],[86,18,22,-3,7],[12,68,18,-5,8],[82,70,40,-2,10],[48,5,14,-6,6],[68,44,12,-4,7]].map(a=>`<i class="sp" style="left:${a[0]}%;top:${a[1]}%;--s:${a[2]}px;--d:${a[4]}s;animation-delay:${a[3]}s"></i>`).join(''),
+   rows=(sub?`<div class="rw">${I(clk)}<div><b>${esc(sub)}</b><small>Previsão de reabertura</small></div></div>`:'')+(fn?`<div class="rw">${I(cal)}<div><b>${esc(fn.replace(/^Funcionamento:\s*/,''))}</b><small>Horário de funcionamento</small></div></div>`:'');
+   el.innerHTML=`<div class="bgl"><i class="rg r1"></i><i class="rg r2"></i>${sph}</div><div class="en"><div class="tl"><div class="cd"><div class="cw"><div class="coin">${ed}<div class="fc ft">${I(store,1.7)}</div><div class="fc bk">${I(lock,1.7)}</div></div></div><div class="bg"><i></i>FECHADO</div><h2>${esc(tt)}</h2>${rows?`<div class="ln"></div><div class="inf">${rows}</div>`:''}</div><div class="gs"></div></div></div>`}
   document.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}})}
  else if(el)el.remove()}
 function rtSlots(){const st=Math.max(5,num(val('retirada_horarios'))||15),n=new Date(),m=n.getHours()*60+n.getMinutes(),o=[];for(let k=0;k<8&&!o.length;k++){const d=(n.getDay()+k)%7,s=sd(d);if(!s.o)continue;for(let t=s.a;t<=s.f-st;t+=st)if(k>0||t>m)o.push([k,d,t])}return o}
