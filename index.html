@@ -731,10 +731,10 @@ function cdl(i){const d=[];if(i.two){d.push('1ª metade: '+nm(i.s1));d.push('2ª
  if(i.obs)d.push('Obs.: '+i.obs);return d}
 const noEmo=s=>String(s||'').replace(/\p{Extended_Pictographic}|\u200d|\ufe0f/gu,'').replace(/\*/g,'').replace(/\s{2,}/g,' ').trim();
 const WL={lanches:'LANCHE',porcoes:'PORÇÃO',pastel:'PASTEL',bebidas:'BEBIDA',pizzas:'PIZZA',cachorro:'CACHORRÃO'},WI={lanches:'🍔',porcoes:'🍟',pastel:'🥐',bebidas:'🍹',cachorro:'🌭'};
-function wt(i){if(i.two)return '🍕PIZZA + 2 SABORES';
+function wt(i){if(i.two)return '🍕PIZZA  2 SABORES';
  if(i.cat==='promocoes')return (i.emo||'🔥')+' PROMOÇÃO | '+noEmo(i.nome);
  const ic=i.cat==='pizzas'?(i.grp==='Especiais'?'⭐':i.grp==='Pizza Doce'?'🍓':'🍕'):(WI[i.cat]||'');
- return ic+(WL[i.cat]||noEmo(CL[i.cat]||'PRODUTO').toUpperCase())+' + '+noEmo(i.nome)}
+ return ic+(WL[i.cat]||noEmo(CL[i.cat]||'PRODUTO').toUpperCase())+'  '+noEmo(i.nome)}
 function wl(i,pi){
  let s='• '+i.q+'x *'+wt(i)+'*'+(pi?' — '+R(i.u*i.q):'');
  if(i.two)s+='\n   PIZZA '+noEmo(i.s1)+'\n   PIZZA '+noEmo(i.s2);
