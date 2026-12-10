@@ -28,10 +28,12 @@ header{background:linear-gradient(135deg,var(--o),var(--o2));color:#fff;padding:
 .info .st span{color:#fff!important;display:inline;font-size:calc(12px + var(--aj-status,0px));font-weight:700}.st i{width:12px;height:12px;border-radius:50%;background:#1f9d4a;border:2px solid #fff}.st:not(.off){background:#1f9d4a!important;color:#fff!important}.st.off{background:#c00000!important;color:#fff!important;box-shadow:none}.warn.cl{background:#c00000!important;color:#fff!important}.st.off i{background:#c00000!important;border:2px solid #fff!important;box-shadow:none!important;width:12px;height:12px}
 .st{position:relative;--rc:#1f9d4a;animation:stGlow 2.4s ease-in-out infinite}.st.off{--rc:#c00000}.st::before,.st::after{content:"";position:absolute;inset:0;border-radius:50px;border:2px solid var(--rc);opacity:0;pointer-events:none;animation:stWave 2.4s cubic-bezier(.2,.6,.3,1) infinite}.st::after{animation-delay:1.2s}.st i{position:relative;flex:none;animation:stDot 2.4s ease-in-out infinite}@keyframes stWave{0%{transform:scale(1);opacity:.65}100%{transform:scale(1.16,1.7);opacity:0}}@keyframes stGlow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 16px 2px color-mix(in srgb,var(--rc) 45%,transparent)}}@keyframes stDot{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}@media(prefers-reduced-motion:reduce){.st,.st::before,.st::after,.st i{animation:none}}
 .search{margin:18px 0 12px;position:relative}
-.gd{margin:16px 0 0;padding:14px 16px;border-radius:16px;background:var(--ol);border:1px solid color-mix(in srgb,var(--o) 30%,var(--b));color:var(--t);font-size:13px;line-height:1.5}
+.gd{margin:24px 0 22px;padding:14px 16px;border-radius:16px;background:var(--ol);border:1px solid color-mix(in srgb,var(--o) 30%,var(--b));color:var(--t);font-size:13px;line-height:1.5}
 .gd h4{font-size:14px;color:var(--o);margin-bottom:8px}.gd ol{padding-left:20px}.gd li{margin:4px 0}
-.gd{animation:gdGlow 2s ease-in-out infinite}
-@keyframes gdGlow{0%,100%{box-shadow:0 0 0 0 rgba(139,0,0,0)}50%{box-shadow:0 0 0 5px rgba(139,0,0,.55),0 10px 26px rgba(139,0,0,.45)}}
+.gd{border:3px solid transparent;background:linear-gradient(var(--ol),var(--ol)) padding-box,linear-gradient(90deg,#4a0000,#8a0303,#c1121f,#8a0303,#4a0000) border-box;background-size:100% 100%,300% 100%;background-origin:border-box;animation:gdGrad 3s linear infinite,gdPulse 1.4s ease-in-out infinite,gdGlow 1.4s ease-in-out infinite}
+@keyframes gdGrad{to{background-position:0 0,300% 0}}
+@keyframes gdPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes gdGlow{0%,100%{box-shadow:0 0 14px 2px rgba(138,3,3,.6)}50%{box-shadow:0 0 26px 6px rgba(193,18,31,.8)}}
 @media(prefers-reduced-motion:reduce){.gd{animation:none}}
 #vd{margin-top:16px;padding:18px 20px 16px;border-radius:22px;position:relative;overflow:hidden;color:var(--t);background:linear-gradient(145deg,color-mix(in srgb,var(--o) 14%,var(--bg)),var(--bg) 70%);border:1px solid color-mix(in srgb,var(--o) 28%,var(--b));box-shadow:0 10px 26px color-mix(in srgb,var(--o) 14%,transparent);animation:vdi .5s ease}
 #vd:before{content:"\201C";position:absolute;right:14px;top:-18px;font:900 120px/1 Georgia,serif;color:var(--o);opacity:.12;pointer-events:none}
@@ -792,10 +794,10 @@ function cart(){
   <div class="sec">PAGAMENTO</div>
   ${[['PIX','💠','pix'],['Cartão','💳','cartao'],['Dinheiro','💵','dinheiro']].filter(x=>on('pagamento_'+x[2])).map(x=>x[2]==='pix'?`<label class="opt pxo" onclick="pixClick(event,this)"><input type="radio" name="pg" value="PIX" onchange="$('tr').style.display='none';trc()">${x[1]} ${esc(pixNome())}</label><div id="pixmsg" class="pxm" hidden></div>`:`<label class="opt"><input type="radio" name="pg" value="${x[0]}" onchange="pixOff();$('tr').style.display=this.value==='Dinheiro'?'block':'none';trc()">${x[1]} ${x[0]}</label>`).join('')}
   <input class="f" id="tr" style="display:none" placeholder="Troco para quanto? (ex.: 100)" inputmode="decimal" oninput="trc()"><div id="trc" class="trc" style="display:none"></div>
+  <div id="gd" class="gd" hidden><h4>📋 Como enviar seu pedido</h4><ol><li>Preencha todos os campos obrigatórios.</li><li>Clique no botão <b>ENVIAR PARA O WHATSAPP</b>.</li><li>O WhatsApp será aberto automaticamente.</li><li>Dentro do WhatsApp, clique em <b>ENVIAR</b> para confirmar seu pedido.</li></ol></div>
   ${act('zap_avaliacao')?`<div class="sec">⭐ AVALIAÇÃO DO CARDÁPIO <small class="op">OPCIONAL</small></div><select class="f" id="nota"><option value="">Não avaliar</option>${[10,9,8,7,6,5,4,3,2,1,0].map(x=>`<option value="${x}">${x}/10</option>`).join('')}</select>`:''}
   ${isOpen()?'':'<div class="warn cl">🔒 Loja fechada.'+closedTxt()+'</div>'}
   <div style="margin-top:16px"><div class="sum"><span>Subtotal</span><span>${R(sub())}</span></div><div class="sum" id="fr" style="display:none"><span>Entrega</span><span id="fe">R$ 0,00</span></div><div class="sum tot"><span>Total</span><span id="to">${R(sub())}</span></div></div>
-  <div id="gd" class="gd" hidden><h4>📋 Como enviar seu pedido</h4><ol><li>Preencha todos os campos obrigatórios.</li><li>Clique no botão <b>ENVIAR PARA O WHATSAPP</b>.</li><li>O WhatsApp será aberto automaticamente.</li><li>Dentro do WhatsApp, clique em <b>ENVIAR</b> para confirmar seu pedido.</li></ol></div>
   <button class="go gz" onclick="send()"><span>Enviar para o WhatsApp</span><span>💬</span></button>`;
   $('sh').innerHTML=h;$('ov').classList.add('on');chkGuide()}
 function cq(k,d){CART[k].q+=d;if(CART[k].q<1)CART.splice(k,1);upd();cart()}
