@@ -30,7 +30,7 @@ header{background:linear-gradient(135deg,var(--o),var(--o2));color:#fff;padding:
 .search{margin:18px 0 12px;position:relative}
 .gd{margin:24px 0 22px;padding:14px 16px;border-radius:16px;background:var(--ol);border:1px solid color-mix(in srgb,var(--o) 30%,var(--b));color:var(--t);font-size:13px;line-height:1.5}
 .gd h4{font-size:14px;color:var(--o);margin-bottom:8px}.gd ol{padding-left:20px}.gd li{margin:4px 0}
-.gd{border:3px solid transparent;background:linear-gradient(var(--ol),var(--ol)) padding-box,linear-gradient(90deg,#4a0000,#8a0303,#c1121f,#8a0303,#4a0000) border-box;background-size:100% 100%,300% 100%;background-origin:border-box;animation:gdGrad 3s linear infinite,gdPulse 1.4s ease-in-out infinite,gdGlow 1.4s ease-in-out infinite}
+.gd{border:3px solid transparent;background:linear-gradient(var(--ol),var(--ol)) padding-box,linear-gradient(90deg,#4a0000,#8a0303,#c1121f,#8a0303,#4a0000) border-box;background-size:100% 100%,300% 100%;background-origin:border-box;animation:gdGlow 1.4s ease-in-out infinite}
 @keyframes gdGrad{to{background-position:0 0,300% 0}}
 @keyframes gdPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 @keyframes gdGlow{0%,100%{box-shadow:0 0 14px 2px rgba(138,3,3,.6)}50%{box-shadow:0 0 26px 6px rgba(193,18,31,.8)}}
@@ -780,8 +780,7 @@ function pixClick(e,l){const t=Date.now();if(t-_pxT<500)return;_pxT=t;if(!act('p
   if(ct){const c=document.createElement('span');c.className='pxc';c.textContent='✓ '+ct;l.appendChild(c);setTimeout(()=>c.classList.add('out'),1900);setTimeout(()=>c.remove(),2400)}
   pixOff();const lg=pxv('pix_legenda','Enviar o comprovante do Pix pra dar início ao pedido 🚨'),m=$('pixmsg');if(!lg||!m)return;
   const at=pxn('pix_legenda_atraso',0),tp=pxn('pix_legenda_tempo',3);
-  _pxA=setTimeout(()=>{m.innerHTML=esc(lg).replace(/\n/g,'<br>');m.className='pxm';m.hidden=false;try{m.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}
-   if(tp>0){_pxB=setTimeout(()=>m.classList.add('out'),tp*1000);_pxC=setTimeout(()=>{m.hidden=true},tp*1000+450)}},at*1000)})}
+  _pxA=setTimeout(()=>{m.innerHTML=esc(lg).replace(/\n/g,'<br>');m.className='pxm';m.hidden=false;try{m.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}},at*1000)})}
 function cart(){
   setN(2);if(!CART.length){$('sh').innerHTML='<div class="sh-h"><h3>Meu carrinho</h3><button class="x" onclick="closeS()">×</button></div><div class="empty">Seu carrinho está vazio 🛒</div><button class="go" onclick="goM()"><span>Ver cardápio</span><span>→</span></button>';$('ov').classList.add('on');return}
   let h=`<div class="sh-h"><h3>Meu carrinho</h3><button class="x" onclick="closeS()">×</button></div>`;
