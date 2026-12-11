@@ -567,7 +567,7 @@ function avisos(){const L=avList(),cur=document.getElementById('avp');if(!L.leng
 function apply(){
  let CO={LARANJA:'#ff6a00',VERMELHO:'#e53935',VERDE:'#2e9d4f',AZUL:'#1d6fe5',ROXO:'#7c3aed',ROSA:'#db2777',AMARELO:'#f5a300'},cv=val('cor_principal'),cc=/^#[0-9a-f]{6}$/i.test(cv)?cv:CO[pl(cv)]||'#ff6a00';
  cc=(typeof skinO==='function'&&skinO())||cc;document.documentElement.style.setProperty('--o',cc);document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=cc);
- const nn=val('nome_loja')||'LANCHONETE BARUKI',w=nn.split(' ');$('br').innerHTML=esc(w[0])+'<small>'+esc(w.slice(1).join(' '))+'</small>';document.title=nn+' — Cardápio';
+ const nn=(val('nome_loja')&&val('nome_loja').toLowerCase()!=='nome_loja'?val('nome_loja'):'')||'LANCHONETE BARUKI',w=nn.split(' ');$('br').innerHTML=esc(w[0])+'<small>'+esc(w.slice(1).join(' '))+'</small>';document.title=nn+' — Cardápio';
  const wa=val('whatsapp').replace(/\D/g,'');if(wa.length>=10)WA=wa;
  const hm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s);return m?m[1]*60+ +m[2]:null},a=hm(val('loja_abre')),f=hm(val('loja_fecha'));CFG.a=a==null?1080:a;CFG.f=f==null?1350:f;
  const DN=['DOM','SEG','TER','QUA','QUI','SEX','SAB'],dn=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],ds=pl(val('loja_dias')).split(/[^A-Z]+/).map(s=>DN.indexOf(s.slice(0,3))).filter(i=>i>=0);CFG.d=ds.length?ds:[2,3,4,5,6];
