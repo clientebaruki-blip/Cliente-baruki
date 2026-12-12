@@ -605,11 +605,14 @@ function skin(){
 }
 function bgc(){const d=darkNow(),v=S(d?'cor_fundo_noite':'cor_fundo'),r=document.documentElement.style;/^#[0-9a-f]{6}$/i.test(v)?r.setProperty('--bg',v):r.removeProperty('--bg');ajPx()}
 function endCfg(){const e=kv('endereco'),mp=bnLink(kv('maps')),g=K.compartilhar&&act('compartilhar');return(e||mp?'<div class="sec">ONDE ESTAMOS</div>':'')+(mp?`<a class="set" href="${esc(mp)}" target="_blank" rel="noopener"><span>📍 ${esc(e||'Ver no Google Maps')}<br><small>Abrir no Google Maps</small></span><b>›</b></a>`:e?`<div class="set"><span>📍 ${esc(e)}</span></div>`:'')+(g?`<button class="set" onclick="shareM()"><span>🔗 Compartilhar cardápio</span><b>›</b></button>`:'')}
+function setBrand(h){const b=$('br');if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
+function fixTopo(){if(document.hidden)return;const h=document.querySelector('header');setTimeout(()=>{h.style.transform='translateZ(0)';scrollTo(scrollX,scrollY);requestAnimationFrame(()=>requestAnimationFrame(()=>h.style.transform=''))},250)}
+window.addEventListener('pageshow',fixTopo);document.addEventListener('visibilitychange',fixTopo);
 function extra(){const n=new Date(),dn=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],od=[0,1,2,3,4,5,6].filter(d=>sd(d).o);
  if(SCH&&od.length){const s=sd(od.includes(n.getDay())?n.getDay():od[0]);$('hd').textContent=od.length>2&&od[od.length-1]-od[0]===od.length-1?dn[od[0]]+' a '+dn[od[od.length-1]]:od.map(d=>dn[d]).join(', ');$('hh').textContent=tmf(s.a)+' às '+tmf(s.f)}
  {const bx=document.querySelector('.info>div:first-child');if(bx){bx.style.display=(K.horario_topo&&!act('horario_topo'))?'none':'';const td=kv('horario_topo_dias'),th=kv('horario_topo_horas');if(td)$('hd').textContent=td;if(th)$('hh').textContent=th}}
  const lg=fx(kv('logo')),cp=fx(kv('capa')),h=document.querySelector('header');
- if(lg)$('br').innerHTML=`<img src="${esc(lg)}" alt="${esc(val('nome_loja'))}" style="width:auto;height:auto;max-width:60vw;max-height:46px;object-fit:contain;display:block">`;
+ if(lg)setBrand(`<img src="${esc(lg)}" alt="${esc(val('nome_loja'))}" style="width:auto;height:auto;max-width:60vw;max-height:46px;object-fit:contain;display:block">`);
  h.style.background=cp?`linear-gradient(rgba(0,0,0,var(--capa,.4)),rgba(0,0,0,var(--capa,.4))),url("${cp.replace(/"/g,'%22')}") center/cover`:'';
  document.body.style.fontFamily={SIMPLES:'Arial,Helvetica,sans-serif',ARREDONDADA:'"Trebuchet MS",system-ui,sans-serif',SERIFADA:'Georgia,serif'}[pl(kv('fonte'))]||'';
  const z=num(kv('tamanho_texto'));document.body.style.zoom=z>=85&&z<=140&&z!==100?z/100:'';
@@ -731,7 +734,7 @@ function promoAlert(){const k='alerta_promocao',o=K[k],cur=document.getElementBy
 function apply(){
  let CO={LARANJA:'#ff6a00',VERMELHO:'#e53935',VERDE:'#2e9d4f',AZUL:'#1d6fe5',ROXO:'#7c3aed',ROSA:'#db2777',AMARELO:'#f5a300'},cv=val('cor_principal'),cc=/^#[0-9a-f]{6}$/i.test(cv)?cv:CO[pl(cv)]||'#ff6a00';
  cc=(typeof skinO==='function'&&skinO())||cc;document.documentElement.style.setProperty('--o',cc);document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=cc);
- const nn=(val('nome_loja')&&val('nome_loja').toLowerCase()!=='nome_loja'?val('nome_loja'):'')||'LANCHONETE BARUKI',w=nn.split(' ');$('br').innerHTML=esc(w[0])+'<small>'+esc(w.slice(1).join(' '))+'</small>';document.title=nn+' — Cardápio';
+ const nn=(val('nome_loja')&&val('nome_loja').toLowerCase()!=='nome_loja'?val('nome_loja'):'')||'LANCHONETE BARUKI',w=nn.split(' ');if(!fx(kv('logo')))setBrand(esc(w[0])+'<small>'+esc(w.slice(1).join(' '))+'</small>');document.title=nn+' — Cardápio';
  const wa=val('whatsapp').replace(/\D/g,'');if(wa.length>=10)WA=wa;
  const hm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s);return m?m[1]*60+ +m[2]:null},a=hm(val('loja_abre')),f=hm(val('loja_fecha'));CFG.a=a==null?1080:a;CFG.f=f==null?1350:f;
  const DN=['DOM','SEG','TER','QUA','QUI','SEX','SAB'],dn=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],ds=pl(val('loja_dias')).split(/[^A-Z]+/).map(s=>DN.indexOf(s.slice(0,3))).filter(i=>i>=0);CFG.d=ds.length?ds:[2,3,4,5,6];
@@ -742,10 +745,10 @@ function apply(){
 let LD=0,LDT=0,LSIG='';
 function load(){if(LD&&Date.now()-LDT<20000)return;LD=1;LDT=Date.now();Promise.allSettled([gv('Remoto'),gv('Cardápio'),gv('Categorias'),gv('Extras'),gv('Loja'),gv('Horários'),gv('Programação')]).then(([a,c,d,e,lj,hr,pg])=>{
  LD=0;const ok=x=>x.status==='fulfilled'?x.value:null,ra=ok(a),rc=ok(c),rd=ok(d),re=ok(e),rl=ok(lj),rh=ok(hr),rpg=ok(pg),
-  kk=ra?parseK(rl?ra.concat(rl.slice(Math.max(1,rl.findIndex(r=>r.some(c=>pl(c)==='CHAVE'))+1))):ra):null,pp=rc?parseP(HD(rc,x=>x==='PRODUTO'||x==='NOME')||rc):null,
+  kk=ra&&rl?parseK(rl?ra.concat(rl.slice(Math.max(1,rl.findIndex(r=>r.some(c=>pl(c)==='CHAVE'))+1))):ra):null,pp=rc?parseP(HD(rc,x=>x==='PRODUTO'||x==='NOME')||rc):null,
   cc=rd?parseC(HD(rd,x=>x.includes('CATEGORIA'))||rd):null,xx=re?parseX(HD(re,x=>x==='ADICIONAL'||x==='INGREDIENTE')||re):null;
  const ls=JSON.stringify([ra,rc,rd,re,rl,rh,rpg]);if(ls===LSIG){tick();dbg();return}LSIG=ls;
- SCH=rh?parseH(rh):null;{const g=rpg?parseG(rpg):null;if(g)PRG=g}if(kk){K=kk.k;REG=kk.reg.length?kk.reg:[['Floriano',5],['Nova Floresta',10]];OFF=kk.off;CI=kk.img}
+ if(rh)SCH=parseH(rh);{const g=rpg?parseG(rpg):null;if(g)PRG=g}if(kk){K=kk.k;REG=kk.reg.length?kk.reg:[['Floriano',5],['Nova Floresta',10]];OFF=kk.off;CI=kk.img}
  if(cc){CI=Object.assign({},CI,cc.img);CR=cc.rec;CLB=cc.lab;ORD=cc.ord}
  if(xx)EX=xx;
  if(pp){CL=pp.cl;PALL=pp.o}
@@ -1023,6 +1026,7 @@ function send(){
   const nt=$('nota')?$('nota').value:'';if(nt!==''&&act('zap_avaliacao'))m+=`\n${Z('zap_avaliacao','⭐ Avaliação do cardápio').v.replace(/^(\p{Extended_Pictographic}\uFE0F?\s+)?(.*)$/u,(a,b,c)=>(b||'')+'*'+c+':*')} ${nt}/10\n`;
   const wp=kv('whatsapp_pedido').replace(/\D/g,''),dest=wp.length>=10?wp:WA;
   try{const h=JSON.parse(localStorage.bk_h||'[]');h.unshift({t:Date.now(),total,items:CART.map(i=>i.q+'x '+i.name)});localStorage.bk_h=JSON.stringify(h.slice(0,15))}catch(x){}
+  if(document.activeElement)document.activeElement.blur();
   window.open('https://wa.me/'+dest+'?text='+encodeURIComponent(m.trim()),'_blank');CART=[];upd();closeS()}
 let NAV=1;function setN(i){NAV=i;[1,2,3].forEach(k=>$('n'+k).classList.toggle('on',k===i))}
 function goM(){closeS();scrollTo({top:0,behavior:'smooth'})}
@@ -1051,7 +1055,7 @@ apply();load();setInterval(()=>{if(!document.hidden)load()},8000);window.addEven
 /* ===== STATUS ABERTO/FECHADO EM TEMPO REAL: lê só Remoto + Loja + Horários, sem esperar o carregamento completo ===== */
 let FL=0;
 function fastStatus(){if(FL)return;FL=1;Promise.allSettled([gv('Remoto'),gv('Loja'),gv('Horários'),gv('Programação')]).then(([a,l,h,g])=>{FL=0;const ok=x=>x.status==='fulfilled'?x.value:null,ra=ok(a),rl=ok(l),rh=ok(h),rg=ok(g);
- try{if(ra){const kk=parseK(rl?ra.concat(rl.slice(Math.max(1,rl.findIndex(r=>r.some(c=>pl(c)==='CHAVE'))+1))):ra);if(kk){K=kk.k;{const hm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s);return m?m[1]*60+ +m[2]:null},a=hm(val('loja_abre')),f=hm(val('loja_fecha')),DN=['DOM','SEG','TER','QUA','QUI','SEX','SAB'],ds=pl(val('loja_dias')).split(/[^A-Z]+/).map(s=>DN.indexOf(s.slice(0,3))).filter(i=>i>=0);CFG.a=a==null?1080:a;CFG.f=f==null?1350:f;CFG.d=ds.length?ds:[2,3,4,5,6]}}}if(rh)SCH=parseH(rh);if(rg){const q=parseG(rg);if(q)PRG=q}status();extra();siteUI()}catch(e){DBG={erro:'atualização rápida: '+e};try{dbg()}catch(_){}}}).catch(()=>{FL=0})}
+ try{if(ra&&rl){const kk=parseK(rl?ra.concat(rl.slice(Math.max(1,rl.findIndex(r=>r.some(c=>pl(c)==='CHAVE'))+1))):ra);if(kk){K=kk.k;{const hm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s);return m?m[1]*60+ +m[2]:null},a=hm(val('loja_abre')),f=hm(val('loja_fecha')),DN=['DOM','SEG','TER','QUA','QUI','SEX','SAB'],ds=pl(val('loja_dias')).split(/[^A-Z]+/).map(s=>DN.indexOf(s.slice(0,3))).filter(i=>i>=0);CFG.a=a==null?1080:a;CFG.f=f==null?1350:f;CFG.d=ds.length?ds:[2,3,4,5,6]}}}if(rh)SCH=parseH(rh);if(rg){const q=parseG(rg);if(q)PRG=q}status();extra();siteUI()}catch(e){DBG={erro:'atualização rápida: '+e};try{dbg()}catch(_){}}}).catch(()=>{FL=0})}
 setInterval(()=>{if(!document.hidden)fastStatus()},3000);window.addEventListener('focus',fastStatus);window.addEventListener('pageshow',fastStatus);document.addEventListener('visibilitychange',()=>!document.hidden&&fastStatus());fastStatus();
 </script>
 <script>
