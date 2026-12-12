@@ -219,9 +219,8 @@ html[data-theme=dark]{--bg:#0a0a0b;--t:#f4f4f5;--m:#a1a1aa;--b:#27272a;--ol:colo
 <div class="info"><div><b id="hd">Terça a sábado</b><span id="hh">18:00 às 22:30</span></div><div class="st" id="st"><i></i><span>...</span></div></div>
 <div class="wrap" id="bw" hidden><div class="bn" id="bn"><div class="bt" id="bt"></div><div class="bd" id="bd"></div></div></div>
 <style id="online-discreto-style">
-#onlineDiscreto{display:none!important}
 #onlineDiscreto{position:relative;margin:2px 0 0;min-height:10px;line-height:0}
-#onlineDiscretoBtn{display:inline-block;width:18px;height:12px;padding:0;margin:0 0 0 4px;border:0;background:transparent;color:var(--m);opacity:.13;font-size:8px;line-height:12px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s}
+#onlineDiscretoBtn{display:inline-block;width:24px;height:16px;padding:0;margin:0 0 0 4px;border:0;background:transparent;color:var(--m);opacity:.08;font-size:6px;line-height:16px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s}
 #onlineDiscreto.aberto #onlineDiscretoBtn{transform:rotate(180deg)}
 #onlineDiscretoBox{display:none;line-height:normal;padding:2px 0}
 #onlineDiscreto.aberto #onlineDiscretoBox{display:block;animation:odIn .3s ease}
@@ -274,14 +273,18 @@ const num=v=>{let s=String(v||'').replace(/[^\d,.]/g,'');if(s.includes(','))s=s.
 const sg=n=>{const s=pl(n);if(/^PROMO/.test(s.replace(/[^A-Z0-9 ]/g,'').trim()))return 'promocoes';return SL[s]||s.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')};
 const tm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||'');return m?m[1]*60+ +m[2]:null};
 const DN=['DOM','SEG','TER','QUA','QUI','SEX','SAB'],dias=s=>pl(s).split(/[^A-Z]+/).map(x=>DN.indexOf(x.slice(0,3))).filter(i=>i>=0);
-function inWin(o,da,df){let a=tm(o&&o.i),f=tm(o&&o.f);if(a==null)a=da;if(f==null)f=df;const n=new Date(),m=n.getHours()*60+n.getMinutes(),ds=dias(o&&o.d);if(ds.length&&!ds.includes(n.getDay()))return false;return a<=f?(m>=a&&m<f):(m>=a||m<f)}
+function inWin(o,da,df){let a=tm(o&&o.i),f=tm(o&&o.f);if(a==null)a=da;if(f==null)f=df;if(f===1439)f=1440;
+ const n=new Date(),m=n.getHours()*60+n.getMinutes(),d=n.getDay(),ds=dias(o&&o.d),ok=x=>!ds.length||ds.includes(x);
+ if(a<f)return ok(d)&&m>=a&&m<f;
+ if(a>f)return(m>=a&&ok(d))||(m<f&&ok((d+6)%7));/* janela que vira a meia-noite: a parte depois das 00:00 pertence ao dia anterior */
+ return false}
 /* ---- data+hora (dd/mm/aaaa hh:mm ou aaaa-mm-dd hh:mm). FIM só com data = vale até 23:59 daquele dia ---- */
 function pdt(v,end){v=String(v||'').trim();if(!v)return null;let m=/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2}))?/.exec(v),y,mo,d,h,mi;
  if(m){y=+m[1];mo=+m[2];d=+m[3];h=m[4];mi=m[5]}
  else{m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})(?:[,\sT]+(\d{1,2}):(\d{2}))?/.exec(v);if(!m)return null;const a=+m[1],b=+m[2];y=+m[3];if(y<100)y+=2000;if(b>12&&a<=12){mo=a;d=b}else{d=a;mo=b};h=m[4];mi=m[5]}
  const t=h!=null;return new Date(y,mo-1,d,t?+h:(end?23:0),t?+mi:(end?59:0),t||!end?0:59).getTime()}
 const hasDT=o=>pdt(o&&o.i)!=null||pdt(o&&o.f,1)!=null;
-function winAny(o,da,df){const a=pdt(o&&o.i),f=pdt(o&&o.f,1);if(a==null&&f==null)return inWin(o,da,df);const n=Date.now();return(a==null||n>=a)&&(f==null||n<=f)}
+function winAny(o,da,df){const a=pdt(o&&o.i),f=pdt(o&&o.f,1);if(a==null&&f==null)return inWin(o,da,df);const t=Date.now(),ds=dias(o&&o.d);if(!((a==null||t>=a)&&(f==null||t<=f)))return false;return !ds.length||ds.includes(new Date().getDay())}
 /* ---- categoria: ATIVADO / DESATIVADO / AUTOMÁTICO (ou AGENDADO) = liga e desliga sozinha entre INÍCIO e FIM ---- */
 function catOn(s){if(s==='promocoes')return true;if(OFF[s])return false;const o=CR[s];if(!o||!o.st)return true;const t=o.st;if(t==='DESATIVADO'||t==='NAO')return false;if(t==='AUTOMATICO'||t==='AGENDADO'||t.startsWith('HORARIO'))return winAny(o,0,1440);return true}
 let SCH=null;const hmm=x=>{const m=/^(\d{1,2}):(\d{2})/.exec(x||'');return m?m[1]*60+ +m[2]:null},tmf=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
@@ -290,43 +293,50 @@ function parseH(rows){const DN=['DOM','SEG','TER','QUA','QUI','SEX','SAB'],o=Arr
 const sd=d=>{const x=SCH&&SCH[d];return x?{o:x.o==null?CFG.d.includes(d):x.o,a:x.a==null?CFG.a:x.a,f:x.f==null?CFG.f:x.f}:{o:CFG.d.includes(d),a:CFG.a,f:CFG.f}};
 /* aba Programação: DESCRIÇÃO | AÇÃO (ABRIR / FECHAR) | INÍCIO | FIM | DIAS | STATUS — folgas, feriados e eventos especiais */
 let PRG=[];
-function parseG(rows){const r0=HD(rows,x=>x==='ACAO'||x.startsWith('ACAO'));if(!r0)return null;const h=r0[0].map(pl),ix=f=>h.findIndex(f),a=ix(x=>x.startsWith('ACAO')),i=ix(x=>x.startsWith('INICIO')),f=ix(x=>x.startsWith('FIM')),d=ix(x=>x.startsWith('DIAS')),s=ix(x=>x==='STATUS'||x.startsWith('ATIV')),o=[];
- r0.slice(1).forEach(r=>{const ac=pl(r[a]).startsWith('FECH')?'FECHAR':pl(r[a]).startsWith('ABR')?'ABRIR':'';if(!ac)return;o.push({a:ac,st:s>=0?pst(r[s]):'',i:i>=0?(r[i]||'').trim():'',f:f>=0?(r[f]||'').trim():'',d:d>=0?(r[d]||'').trim():''})});return o}
+function parseG(rows){const r0=HD(rows,x=>x==='ACAO'||x.startsWith('ACAO'));if(!r0)return null;const h=r0[0].map(pl),ix=f=>h.findIndex(f),a=ix(x=>x.startsWith('ACAO')),i=ix(x=>x.startsWith('INICIO')),f=ix(x=>x.startsWith('FIM')),d=ix(x=>x.startsWith('DIAS')),s=ix(x=>x==='STATUS'||x.startsWith('ATIV')),tg=ix(x=>/^(FUNC|APLIC|ALVO)/.test(x)),o=[];
+ r0.slice(1).forEach((r,ri)=>{const ac=pl(r[a]).startsWith('FECH')?'FECHAR':pl(r[a]).startsWith('ABR')?'ABRIR':'';if(!ac)return;o.push({n:ri+2,a:ac,st:s>=0?pst(r[s]):'',i:i>=0?(r[i]||'').trim():'',f:f>=0?(r[f]||'').trim():'',d:d>=0?(r[d]||'').trim():'',t:(tv=>/^(SITE|FECHAMENTO)/.test(tv)?'site_fechado':/^MANUT/.test(tv)?'manutencao':'loja')(tg>=0?pl(r[tg]):'')})});return o}
 const prgOn=o=>o.st!=='DESATIVADO'&&o.st!=='NAO'&&!!(o.i||o.f||o.d);
-const prg=a=>PRG.some(o=>o.a===a&&prgOn(o)&&winAny(o,0,1440));
+const prg=(a,t)=>PRG.some(o=>a===o.a&&(t||'loja')===(o.t||'loja')&&prgOn(o)&&winAny(o,0,1440));
 /* horário normal da aba Loja/Horários (aceita fechar depois da meia-noite, ex.: 18:00 às 02:00) */
 function baseOpen(){const n=new Date(),m=n.getHours()*60+n.getMinutes(),d=n.getDay(),s=sd(d);
  if(s.o&&s.a!==s.f&&(s.a<s.f?(m>=s.a&&m<s.f):m>=s.a))return true;
  const y=sd((d+6)%7);return !!(y.o&&y.f<y.a&&m<y.f)}
 function autoOpen(){return(baseOpen()||prg('ABRIR'))&&!prg('FECHAR')}
-/* PROGRAMADO: o site só abre dentro do que foi programado (INÍCIO/FIM/DIAS da própria linha e/ou linhas ABRIR da aba Programação) */
-function progOpen(){const o=K.site_fechado,own=!!(o&&(o.i||o.f||o.d)),has=PRG.some(x=>x.a==='ABRIR'&&prgOn(x));
- let ab=(own&&winAny(o,0,1440))||prg('ABRIR');if(!own&&!has)ab=baseOpen();return ab&&!prg('FECHAR')}
-const MD=()=>{const o=K.site_fechado,s=o&&o.st;return s==='AGENDADO'?'PROGRAMADO':(s||'')};
-const manut=()=>!!(K.manutencao&&act('manutencao')),kv=k=>K[k]&&act(k)?val(k):'';
-/* ===== MODO DO SITE (aba Loja, chave site_fechado) — ABERTO / FECHADO / AUTOMÁTICO / MANUAL / PROGRAMADO =====
-   ABERTO = sempre aberto · FECHADO = sempre fechado (tela cheia) · AUTOMÁTICO = pelos dias e horários da loja (abas Loja e Horários + Programação)
-   MANUAL = você escolhe ABERTO ou FECHADO na linha de baixo (site_manual) · PROGRAMADO = só abre no que programar (INÍCIO/FIM/DIAS da linha e/ou linhas ABRIR da aba Programação) ===== */
+const kv=k=>K[k]&&act(k)?val(k):'';
 const fmtDH=t=>{const d=new Date(t),p=x=>String(x).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+(d.getHours()||d.getMinutes()?' às '+d.getHours()+'h'+(d.getMinutes()?p(d.getMinutes()):''):'')};
-const OFFW=['FECHADO','FECHADA','NAO','OFF','DESLIGADO'],ONW=['ABERTO','ABERTA','ATIVADO','SIM','LIGADO','ON'];
-function siteOpenBy(){const o=K.site_fechado,s=MD();
- if(!o||!s||s==='DESATIVADO'||s==='AUTOMATICO')return autoOpen();
- if(OFFW.includes(s))return false;
- if(ONW.includes(s))return true;
- if(s==='PROGRAMADO')return progOpen();
- if(s==='MANUAL'){const m=K.site_manual&&K.site_manual.st;if(m)return !OFFW.includes(m)&&m!=='DESATIVADO';if(!o.i&&!o.f&&!o.d)return true;return !winAny(o,0,1440)}
- return autoOpen()}
-const siteFechado=()=>!siteOpenBy();
-function siteVolta(){const o=K.site_fechado,s=MD(),now=Date.now(),auto=!o||!s||s==='AUTOMATICO'||s==='DESATIVADO';
- const fx1=PRG.filter(x=>x.a==='FECHAR'&&prgOn(x)&&winAny(x,0,1440)).map(x=>pdt(x.f,1)).filter(t=>t!=null&&t>now).sort((a,b)=>b-a)[0];
- if((auto||s==='PROGRAMADO')&&fx1!=null)return 'Voltamos em '+fmtDH(fx1+1000)+'!';
- if(auto)return closedAuto().trim();
- if(s==='PROGRAMADO'){const ts=[o,...PRG.filter(x=>x.a==='ABRIR'&&prgOn(x))].map(x=>pdt(x.i)).filter(t=>t!=null&&t>now).sort((a,b)=>a-b)[0];
-  if(ts!=null)return 'Voltamos em '+fmtDH(ts)+'!';
-  const t=hasDT(o)?null:tm(o.i);if(t!=null){const ds=dias(o.d),n=new Date(),mm=n.getHours()*60+n.getMinutes(),W=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];for(let k=0;k<8;k++){const d=(n.getDay()+k)%7;if(ds.length&&!ds.includes(d))continue;if(k===0&&mm>=t)continue;return 'Voltamos '+(k===0?'hoje':k===1?'amanhã':W[d])+', às '+Math.floor(t/60)+'h'+(t%60?String(t%60).padStart(2,'0'):'')+'!'}}
+/* ===== OS 3 CONTROLES (aba Loja) — independentes, cada um com: DESATIVADO · AUTOMÁTICO · PROGRAMADO · ABERTO · FECHADO
+   PRIORIDADE:  1º MANUTENÇÃO (manutencao)  ›  2º FECHAMENTO DO SITE (site_fechado)  ›  3º STATUS DA LOJA (loja_status)
+   • Manutenção e Fechamento do site BLOQUEIAM: ABERTO/DESATIVADO = liberado · FECHADO = bloqueado · AUTOMÁTICO/PROGRAMADO = bloqueado só dentro da janela
+     (INÍCIO/FIM/DIAS da própria linha e/ou linhas FECHAR da aba Programação com FUNÇÃO = SITE ou MANUTENÇÃO). Desativado nunca interfere.
+   • Status da loja: DESATIVADO/ABERTO = aberta · FECHADO = fechada · AUTOMÁTICO = horários das abas Loja/Horários (+ folgas/eventos da Programação)
+     · PROGRAMADO = só abre no que programar. Fechamento ou Manutenção bloqueados SEMPRE vencem o Status. ===== */
+const MOD=['DESATIVADO','AUTOMATICO','PROGRAMADO','ABERTO','FECHADO'];
+function cmode(k,def){const o=K[k];if(!o||!o.st)return def;let s=o.st;if(s==='AGENDADO')s='PROGRAMADO';if(MOD.includes(s))return s;
+ if(s==='ABERTA'||s==='MANUAL')return 'ABERTO';if(s==='FECHADA')return 'FECHADO';
+ if(k==='manutencao'&&(s==='ATIVADO'||s==='SIM'||s==='LIGADO'))return 'FECHADO';/* planilhas antigas: ATIVADO = manutenção ligada */
+ return def}
+function blockBy(k){const s=cmode(k,'DESATIVADO');if(s==='FECHADO')return true;if(s!=='AUTOMATICO'&&s!=='PROGRAMADO')return false;
+ const o=K[k];return !!((o&&(o.i||o.f||o.d)&&winAny(o,0,1440))||prg('FECHAR',k))}
+function progOpen(){const o=K.loja_status,own=!!(o&&(o.i||o.f||o.d)),has=PRG.some(x=>(x.t||'loja')==='loja'&&x.a==='ABRIR'&&prgOn(x));
+ let ab=(own&&winAny(o,0,1440))||prg('ABRIR');if(!own&&!has)ab=baseOpen();return ab&&!prg('FECHAR')}
+function lojaOpen(){const s=cmode('loja_status','AUTOMATICO');if(s==='DESATIVADO'||s==='ABERTO')return true;if(s==='FECHADO')return false;return s==='PROGRAMADO'?progOpen():autoOpen()}
+const lojaTela=()=>{const o=K.loja_status;return !(o&&/^(SO |SELO)/.test(pl(o.v)))};/* VALOR da linha Status da loja: TELA CHEIA (padrão) ou SÓ O SELO */
+const manut=()=>blockBy('manutencao');
+const siteFechado=()=>!manut()&&blockBy('site_fechado');/* só o FECHAMENTO DO SITE cobre o site; o Status da loja nunca cobre *//* cobre o site com a tela cheia */
+function isOpen(){return !manut()&&!blockBy('site_fechado')&&lojaOpen()}/* pedidos liberados? */
+function estadoSite(){return manut()?'MANUTENÇÃO → site bloqueado':blockBy('site_fechado')?'FECHAMENTO DO SITE → pedidos bloqueados':lojaOpen()?'STATUS: loja aberta → pedidos liberados':'STATUS: loja fechada → pedidos bloqueados'}
+function siteVolta(){const now=Date.now(),ret=t=>'Voltamos em '+fmtDH(t+1000)+'!',hr=m=>Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):''),
+ fin=l=>l.map(x=>pdt(x.f,1)).filter(t=>t!=null&&t>now).sort((a,b)=>b-a)[0],
+ fch=k=>PRG.filter(x=>(x.t||'loja')===k&&x.a==='FECHAR'&&prgOn(x)&&winAny(x,0,1440));
+ if(blockBy('site_fechado')){const o=K.site_fechado,l=[...(o&&(o.i||o.f||o.d)&&winAny(o,0,1440)?[o]:[]),...fch('site_fechado')],t=fin(l);if(t!=null)return ret(t);
+  const x=l.find(y=>!hasDT(y)&&tm(y.f)!=null);return x?((!baseOpen()&&closedAuto().trim())||'Voltamos às '+hr(tm(x.f))+'!'):''}
+ const m=cmode('loja_status','AUTOMATICO');if(m==='FECHADO')return '';
+ const fx=fin(fch('loja'));if(fx!=null)return ret(fx);
+ if(m==='PROGRAMADO'){const o=K.loja_status||{},ts=[o,...PRG.filter(x=>(x.t||'loja')==='loja'&&x.a==='ABRIR'&&prgOn(x))].map(x=>pdt(x.i)).filter(t=>t!=null&&t>now).sort((a,b)=>a-b)[0];
+  if(ts!=null)return ret(ts);
+  const t=hasDT(o)?null:tm(o.i);if(t!=null){const ds=dias(o.d),n=new Date(),mm=n.getHours()*60+n.getMinutes(),W=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];for(let k=0;k<8;k++){const d=(n.getDay()+k)%7;if(ds.length&&!ds.includes(d))continue;if(k===0&&mm>=t)continue;return 'Voltamos '+(k===0?'hoje':k===1?'amanhã':W[d])+', às '+hr(t)+'!'}}
   return (o.i||o.f||o.d)?'':closedAuto().trim()}
- if(s==='MANUAL'&&!(K.site_manual&&K.site_manual.st)){const f=pdt(o.f,1);if(f!=null&&f>now)return 'Voltamos em '+fmtDH(f+1000)+'!';const t=hasDT(o)?null:tm(o.f);if(t!=null)return 'Voltamos às '+Math.floor(t/60)+'h'+(t%60?String(t%60).padStart(2,'0'):'')+'!'}
- return ''}
+ return closedAuto().trim()}
 /* ---- TELA DO SITE FECHADO / MANUTENÇÃO (linhas fechado_* e manutencao* da aba Loja) ---- */
 const fv=(k,d)=>{const o=K[k];if(!o)return d;return act(k,o)?((o.v||'').trim()||d):''};
 const tgOn=k=>!K[k]||act(k),tgStrict=k=>!!(K[k]&&act(k));
@@ -611,7 +621,6 @@ function act(k,o){o=o||K[k];if(!o||!o.st)return true;const s=o.st;if(s==='DESATI
 const on=k=>act(k),val=k=>(K[k]&&K[k].v)||'';
 const fee=v=>(REG.find(x=>x[0]===v)||[0,0])[1];
 const DL=()=>[...(on('comer_no_local')?[['Comer no local','🍽️',0,0]]:[]),...(on('retirada')?[['Retirada no balcão','🛍️',0,0]]:[]),...REG.filter(r=>act(0,r[2])).map(r=>[r[0],'🛵',r[1],1])];
-function isOpen(){return !manut()&&siteOpenBy()}
 let PALL=[];function setP(a){PALL=a;filterP()}
 function filterP(){if(PALL!==_gp){_gp=PALL;dynGR()}P=PALL.filter(x=>act(0,x)&&catOn(x.cat)&&(x.cat!=='promocoes'||(x.price>0&&on('promocao'))));const i=P.findIndex(x=>x.cat==='pizzas');if(SPECIAL&&i>=0&&P.filter(x=>x.cat==='pizzas'&&x.sizePrices).length>=2)P.splice(i,0,SPECIAL)}
 function buildCats(){const s=[];CATS=[];P.forEach(p=>{if(!s.includes(p.cat)){s.push(p.cat);if(catOn(p.cat))CATS.push([p.cat,LAB[p.cat]||CLB[p.cat]||CL[p.cat]||p.cat])}});ORD.forEach(k=>{if(!LAB[k]&&CLB[k]&&!CATS.some(c=>c[0]===k)&&catOn(k))CATS.push([k,CLB[k]])});const ix=c=>{if(c[0]==='promocoes')return -1;const i=ORD.indexOf(c[0]);return i<0?99:i};CATS.sort((a,b)=>ix(a)-ix(b));const hp=CATS.some(c=>c[0]==='promocoes');if(hp&&!HADP)C='promocoes';HADP=hp;if(!CATS.some(c=>c[0]===C)&&CATS.length)C=CATS[0][0]}
@@ -744,16 +753,19 @@ function load(){if(LD&&Date.now()-LDT<20000)return;LD=1;LDT=Date.now();Promise.a
  if(kk||pp||cc){try{localStorage['bk_cfg2_'+SID.slice(0,8)]=JSON.stringify({K,REG,OFF,CI,ORD,CL,CR,CLB,EX,PRG,P:PALL===P0?null:PALL})}catch(x){}}
  apply();
  try{const T=(r,p,u)=>!r?'NÃO CARREGOU':p?u(p):'carregou '+r.length+' linhas, mas o cabeçalho não foi reconhecido (1ª linha: '+JSON.stringify((r[0]||[]).slice(0,4))+')';
-  DBG={versao:'2026-12-12-v6',planilha:SID.slice(0,8)+'…',leitura:LOG,remoto:T(ra,kk,x=>Object.keys(x.k).length+' chaves'),cardapio:T(rc,pp,x=>x.o.length+' produtos'),categorias:T(rd,cc,x=>Object.keys(x.rec).length+' categorias'),extras:T(re,xx,x=>Object.keys(x).length+' adicionais'),site_fechado:K.site_fechado?K.site_fechado.st+(siteFechado()?' → SITE FECHADO agora':' → site aberto'):'(linha "site_fechado" não encontrada → site aberto)',aberto_agora:isOpen(),motivo:whyOpen()};
+  DBG={versao:'2026-12-12-v8-controles',planilha:SID.slice(0,8)+'…',leitura:LOG,remoto:T(ra,kk,x=>Object.keys(x.k).length+' chaves'),cardapio:T(rc,pp,x=>x.o.length+' produtos'),categorias:T(rd,cc,x=>Object.keys(x.rec).length+' categorias'),extras:T(re,xx,x=>Object.keys(x).length+' adicionais'),controles:'manutenção='+cmode('manutencao','DESATIVADO')+' ('+(manut()?'BLOQUEIA':'livre')+') | fechamento do site='+cmode('site_fechado','DESATIVADO')+' ('+(blockBy('site_fechado')?'BLOQUEIA':'livre')+') | status da loja='+cmode('loja_status','AUTOMATICO')+' ('+(lojaOpen()?'aberta':'fechada')+') → '+estadoSite(),aberto_agora:isOpen(),motivo:whyOpen()};
   }catch(x){DBG={erro:String(x)}}
  dbg()}).catch(x=>{LD=0;DBG={erro:String(x)};dbg()})}
 const T2=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-function whyOpen(){const d=new Date(),dn=['dom','seg','ter','qua','qui','sex','sáb'];return 'modo do site = '+(MD()||'(linha site_fechado ausente → AUTOMÁTICO)')+(MD()==='MANUAL'?' ('+((K.site_manual&&K.site_manual.st)||'?')+')':'')+' | manutenção = '+(manut()?'SIM':'não')+' | programação: '+PRG.length+' linhas | hoje='+dn[d.getDay()]+', funciona em: '+CFG.d.map(i=>dn[i]).join(' ')+', das '+T2(CFG.a)+' às '+T2(CFG.f)+', agora '+T2(d.getHours()*60+d.getMinutes())}
+function ruleList(){const r=[];['manutencao','site_fechado'].forEach(k=>{const m=cmode(k,'DESATIVADO'),o=K[k],nome=k==='manutencao'?'Manutenção':'Fechamento do site';if(m==='FECHADO')r.push(nome+': FECHADO (manual)');else if((m==='AUTOMATICO'||m==='PROGRAMADO')&&o&&(o.i||o.f||o.d)&&winAny(o,0,1440))r.push(nome+': janela da própria linha ('+m+')')});
+ PRG.forEach(x=>{if(prgOn(x)&&winAny(x,0,1440))r.push('Programação linha '+(x.n||'?')+': '+x.a+' / '+(x.t==='site_fechado'?'SITE':x.t==='manutencao'?'MANUTENÇÃO':'LOJA'))});
+ const ls=cmode('loja_status','AUTOMATICO');r.push('Status da loja: '+ls+(lojaOpen()?' → aberta':' → fechada'));return r.join(' ; ')}
+function whyOpen(){const d=new Date(),dn=['dom','seg','ter','qua','qui','sex','sáb'];return estadoSite()+' | regras ativas agora: '+ruleList()+' | programação: '+PRG.length+' linhas | hoje='+dn[d.getDay()]+', funciona em: '+CFG.d.map(i=>dn[i]).join(' ')+', das '+T2(CFG.a)+' às '+T2(CFG.f)+', agora '+T2(d.getHours()*60+d.getMinutes())}
 let DBGON=0,_bt=0,_btt;
 let DBG={};function dbg(){if(!(DBGON||/debug/.test(location.href)))return;let d=document.getElementById('dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#000c;color:#fff;font:11px/1.4 monospace;padding:8px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}d.textContent=JSON.stringify(DBG,null,1)}
 function sigV(){return P.map(p=>p.id).join()+'|'+CATS.map(c=>c[0]).join()}
 function tick(){const s0=sigV();filterP();buildCats();status();siteUI();applyTheme();avisos();promoAlert();versiculo();if(s0!==sigV()){cats();list()}}
-function status(){const o=isOpen(),s=$('st');s.className='st'+(o?'':' off');s.lastChild.textContent=o?(kv('texto_selo_aberto')||'ABERTO AGORA'):(kv('texto_selo_fechado')||'FECHADO');s.style.cssText=o?'':'background:#c00000;color:#fff';const d=s.querySelector('i');if(d)d.style.cssText=o?'':'background:#c00000;border:2px solid #fff;width:12px;height:12px'}
+function status(){let o=lojaOpen();/* selo do topo = só o STATUS DA LOJA; Fechamento do site e Manutenção não mexem nele */const sk=K.selo_status;if(sk&&act('selo_status')){const v=pl(sk.v);if(v.startsWith('FECH'))o=false;else if(v.startsWith('ABER'))o=true}/* selo_status: muda só o selo do topo, sem bloquear pedidos */const s=$('st');s.className='st'+(o?'':' off');s.lastChild.textContent=o?(kv('texto_selo_aberto')||'ABERTO AGORA'):(kv('texto_selo_fechado')||'FECHADO');s.style.cssText=o?'':'background:#c00000;color:#fff';const d=s.querySelector('i');if(d)d.style.cssText=o?'':'background:#c00000;border:2px solid #fff;width:12px;height:12px'}
 const DEF={lanches:335028,porcoes:335027,pastel:335026,bebidas:335025,pizzas:335024,cachorro:335029};
 function cats(){$('cats').innerHTML=CATS.map(c=>{const u=CI[c[0]]||(DEF[c[0]]?'https://www.socialcreator.com/srv/imgs/seccs/'+DEF[c[0]]+'_ico.png':''),e=(c[1].match(/^\S*[^\wÀ-ú\s]\S*/)||['🍽️'])[0];
  return c[0]==='promocoes'?`<button class="chip promo ${c[0]===C&&!Q?'on':''}" onclick="C='promocoes';Q='';$('q').value='';cats();list()"><span class="em">${esc(emoOf(CL.promocoes)||'🔥')}</span><span>Promoção</span></button>`:`<button class="chip ${c[0]===C&&!Q?'on':''}" onclick="C='${c[0]}';Q='';$('q').value='';cats();list()">${u?`<img src="${esc(u)}" alt="" onerror="this.outerHTML='<span class=em>${e}</span>'">`:`<span class="em">${e}</span>`}<span>${esc(nm(c[1])||c[1])}</span></button>`}).join('')}
@@ -968,6 +980,14 @@ function cart(){
   <div style="margin-top:16px"><div class="sum"><span>Subtotal</span><span>${R(sub())}</span></div><div class="sum" id="fr" style="display:none"><span>Entrega</span><span id="fe">R$ 0,00</span></div><div class="sum tot"><span>Total</span><span id="to">${R(sub())}</span></div></div>
   <button class="go gz" onclick="send()"><span>${esc(kv('texto_botao_enviar')||'Enviar para o WhatsApp')}</span><span>💬</span></button>`;
   $('sh').innerHTML=h;$('ov').classList.add('on');chkGuide();tots()}
+/* mantém o que o cliente já preencheu quando o carrinho é redesenhado */
+const cartBase=cart;cart=function(){const ids=['nome','end','num','tr','nota','rth'],v={},r={};
+ if($('nome')){ids.forEach(i=>{const e=$(i);if(e)v[i]=e.value});['dl','pg'].forEach(n=>{const e=document.querySelector('[name='+n+']:checked');if(e)r[n]=e.value})}
+ cartBase();if(!$('nome'))return;
+ const put=()=>Object.keys(v).forEach(i=>{const e=$(i);if(e&&v[i])e.value=v[i]});put();
+ Object.keys(r).forEach(n=>document.querySelectorAll('[name='+n+']').forEach(e=>{if(e.value===r[n])e.checked=true}));
+ if(r.pg==='Dinheiro'&&$('tr'))$('tr').style.display='block';
+ if(r.dl&&dv())dlv();put();trc()};
 function cq(k,d){CART[k].q+=d;if(CART[k].q<1)CART.splice(k,1);upd();cart()}
 function trc(){const b=$('trc'),i=$('tr');if(!b||!i)return;const g=document.querySelector('[name=pg]:checked');if(!g||g.value!=='Dinheiro'||!i.value.trim()){b.style.display='none';return}
  const t=Math.round(tt(dv())*100),r=Math.round(num(i.value)*100);b.style.display='block';
@@ -988,7 +1008,7 @@ function send(){
   if(isDel&&(!e||!nu))return toast('Informe endereço e número');if(!pg)return toast('Escolha o pagamento');if($('rt')&&$('rt').style.display!=='none'&&!$('rth').value)return toast('Escolha o horário de retirada');
   const total=sub()+f;
   let rec=NaN;if(pg==='Dinheiro'&&$('tr').value.trim()){rec=num($('tr').value);if(isNaN(rec)||rec<=0)return toast('Informe um valor válido em "Troco para quanto?"',1);if(rec<total)return toast('O valor em dinheiro é menor que o total do pedido',1)}
-  localStorage.bk_nome=n;
+  try{localStorage.bk_nome=n}catch(x){}
   const Z=(k,d)=>({on:act(k),v:val(k)||d}),MK=act('zap_marcador')?Z('zap_marcador','◆').v:'',SP=act('zap_separador')?Z('zap_separador','──────────────').v:'',pi=!!(K.zap_preco_item&&act('zap_preco_item')),
    L=(k,d,t)=>{const z=Z(k,d);return z.on?`${MK} *${z.v}:* ${t}\n`:''};
   let m='';const ti=Z('zap_titulo','PEDIDO '+(val('nome_loja')||'LANCHONETE BARUKI'));
@@ -1031,7 +1051,7 @@ apply();load();setInterval(()=>{if(!document.hidden)load()},8000);window.addEven
 /* ===== STATUS ABERTO/FECHADO EM TEMPO REAL: lê só Remoto + Loja + Horários, sem esperar o carregamento completo ===== */
 let FL=0;
 function fastStatus(){if(FL)return;FL=1;Promise.allSettled([gv('Remoto'),gv('Loja'),gv('Horários'),gv('Programação')]).then(([a,l,h,g])=>{FL=0;const ok=x=>x.status==='fulfilled'?x.value:null,ra=ok(a),rl=ok(l),rh=ok(h),rg=ok(g);
- try{if(ra){const kk=parseK(rl?ra.concat(rl.slice(Math.max(1,rl.findIndex(r=>r.some(c=>pl(c)==='CHAVE'))+1))):ra);if(kk)K=kk.k}if(rh)SCH=parseH(rh);if(rg){const q=parseG(rg);if(q)PRG=q}status();extra()}catch(e){}}).catch(()=>{FL=0})}
+ try{if(ra){const kk=parseK(rl?ra.concat(rl.slice(Math.max(1,rl.findIndex(r=>r.some(c=>pl(c)==='CHAVE'))+1))):ra);if(kk){K=kk.k;{const hm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s);return m?m[1]*60+ +m[2]:null},a=hm(val('loja_abre')),f=hm(val('loja_fecha')),DN=['DOM','SEG','TER','QUA','QUI','SEX','SAB'],ds=pl(val('loja_dias')).split(/[^A-Z]+/).map(s=>DN.indexOf(s.slice(0,3))).filter(i=>i>=0);CFG.a=a==null?1080:a;CFG.f=f==null?1350:f;CFG.d=ds.length?ds:[2,3,4,5,6]}}}if(rh)SCH=parseH(rh);if(rg){const q=parseG(rg);if(q)PRG=q}status();extra();siteUI()}catch(e){DBG={erro:'atualização rápida: '+e};try{dbg()}catch(_){}}}).catch(()=>{FL=0})}
 setInterval(()=>{if(!document.hidden)fastStatus()},3000);window.addEventListener('focus',fastStatus);window.addEventListener('pageshow',fastStatus);document.addEventListener('visibilitychange',()=>!document.hidden&&fastStatus());fastStatus();
 </script>
 <script>
