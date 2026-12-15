@@ -11,6 +11,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Lanchonete Baruki — Cardápio</title>
+<script>
+/* proteção: navegadores embutidos (Instagram/WhatsApp), aba privada ou cookies bloqueados lançam SecurityError ao usar localStorage/sessionStorage. Nesse caso o site usa a memória e continua funcionando. */
+(function(){['localStorage','sessionStorage'].forEach(function(n){var ok=false;try{var s=window[n],k='__bk_t';s.setItem(k,'1');s.removeItem(k);ok=true}catch(e){}if(ok)return;var m={};try{Object.defineProperty(window,n,{configurable:true,get:function(){return m}})}catch(e){}})})();
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff;--o:#ff6a00;--o2:color-mix(in srgb,var(--o) 78%,#fff);--ol:color-mix(in srgb,var(--o) 10%,#fff);--t:#2b2118;--m:#8a7867;--b:#f3e6da;--r:18px}
@@ -246,7 +250,7 @@ html #stsec .sy-b{gap:4px}
 #onlineDiscreto.od-off{display:none!important}
 </style>
 <div class="wrap"><div id="onlineDiscreto">
-  <button id="onlineDiscretoBtn" type="button" aria-label="." onclick="document.getElementById('onlineDiscreto').classList.toggle('aberto')">&#9660;</button>
+  <button id="onlineDiscretoBtn" type="button" aria-label="Mostrar ou ocultar pessoas online" onclick="document.getElementById('onlineDiscreto').classList.toggle('aberto')">&#9660;</button>
   <div id="onlineDiscretoBox"><div class="od-card"><div class="od-l"><span class="od-dot"></span><span>Pessoas online agora</span></div><div class="od-w">
   </div></div></div>
 </div></div>
@@ -859,7 +863,7 @@ function sigV(){return P.map(p=>p.id).join()+'|'+CATS.map(c=>c[0]).join()}
 function tick(){const s0=sigV();filterP();buildCats();status();siteUI();applyTheme();avisos();promoAlert();versiculo();banners();if(s0!==sigV()){cats();list()}}
 function status(){let o=lojaOpen();/* selo do topo = só o STATUS DA LOJA; Fechamento do site e Manutenção não mexem nele */const sk=K.selo_status;if(sk&&act('selo_status')){const v=pl(sk.v);if(v.startsWith('FECH'))o=false;else if(v.startsWith('ABER'))o=true}/* selo_status: muda só o selo do topo, sem bloquear pedidos */const s=$('st');s.className='st'+(o?'':' off');s.lastChild.textContent=o?(kv('texto_selo_aberto')||'ABERTO AGORA'):(kv('texto_selo_fechado')||'FECHADO');s.style.cssText=o?'':'background:#c00000;color:#fff';const d=s.querySelector('i');if(d)d.style.cssText=o?'':'background:#c00000;border:2px solid #fff;width:12px;height:12px'}
 const DEF={lanches:335028,porcoes:335027,pastel:335026,bebidas:335025,pizzas:335024,cachorro:335029};
-function cats(){$('cats').innerHTML=CATS.map(c=>{const u=CI[c[0]]||(DEF[c[0]]?'https://www.socialcreator.com/srv/imgs/seccs/'+DEF[c[0]]+'_ico.png':''),e=(c[1].match(/^\S*[^\wÀ-ú\s]\S*/)||['🍽️'])[0];
+function cats(){$('cats').innerHTML=CATS.map(c=>{const u=CI[c[0]]||(DEF[c[0]]?'https://www.socialcreator.com/srv/imgs/seccs/'+DEF[c[0]]+'_ico.png':''),e=((c[1].match(/^\S*[^\wÀ-ú\s]\S*/)||['🍽️'])[0]).replace(/[<>&"'\\]/g,'')||'🍽️';
  return c[0]==='promocoes'?`<button class="chip promo ${c[0]===C&&!Q?'on':''}" onclick="C='promocoes';Q='';$('q').value='';cats();list()"><span class="em">${esc(emoOf(CL.promocoes)||'🔥')}</span><span>Promoção</span></button>`:`<button class="chip ${c[0]===C&&!Q?'on':''}" onclick="C='${c[0]}';Q='';$('q').value='';cats();list()">${u?`<img src="${esc(u)}" alt="" onerror="this.outerHTML='<span class=em>${e}</span>'">`:`<span class="em">${e}</span>`}<span>${esc(nm(c[1])||c[1])}</span></button>`}).join('')}
 function priceTxt(p){if(p.special)return 'Escolha 2 sabores';if(p.sizePrices)return `P ${R(p.price)} · G ${R(p.priceG)}`;return p.cat==='promocoes'&&p.old>p.price?`<s style="opacity:.6;font-size:.8em;font-weight:700">${R(p.old)}</s> ${R(p.price)}`:R(p.price)}
 /* ===== LÓGICA DO ATIVO_2 no cardápio novo: subcategorias, quantidade no card, detalhe do produto, pizza 2 sabores, bebidas ===== */
@@ -1059,7 +1063,7 @@ function cart(){
   h+=CART.map((i,k)=>`<div class="ci"><div><b>${i.q}x ${esc(i.name)}</b><p>${esc(cdl(i).join('\n'))}</p><b style="color:var(--o);margin-top:4px">${R(i.u*i.q)}</b></div><div class="qty"><button onclick="cq(${k},-1)">−</button><button onclick="cq(${k},1)">+</button></div></div>`).join('');
   h+=bebSug()+`<div class="sec">NOME</div><input class="f" id="nome" placeholder="Seu nome" value="${esc(localStorage.bk_nome||'')}" autocomplete="name">
   <div class="sec">COMO RECEBER</div>
-  ${DL().map(x=>`<label class="opt"><input type="radio" name="dl" value="${x[0]}" onchange="dlv()">${x[1]} ${x[3]?'Entrega — '+x[0]:x[0]}<small>${x[2]?R(x[2]):x[3]?'Grátis':''}</small></label>`).join('')}
+  ${DL().map(x=>`<label class="opt"><input type="radio" name="dl" value="${esc(x[0])}" onchange="dlv()">${x[1]} ${esc(x[3]?'Entrega — '+x[0]:x[0])}<small>${x[2]?R(x[2]):x[3]?'Grátis':''}</small></label>`).join('')}
   <div id="ad" style="display:none"><input class="f" id="end" placeholder="Rua / endereço"><input class="f" id="num" placeholder="Número"></div>
   <div id="rt" style="display:none"><div class="sec">HORÁRIO DE RETIRADA</div><select class="f" id="rth"></select><small id="rta" style="color:var(--m)"></small></div><div id="tmp" class="dsc" style="margin:6px 2px"></div>
   <div class="sec">PAGAMENTO</div>
