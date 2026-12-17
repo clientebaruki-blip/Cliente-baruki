@@ -290,7 +290,7 @@ const SPECIAL=P0.find(x=>x.special);
 let P=[],ORD=[],CI={},CL={},CR={},CLB={},CATS=[],OFF={},K={},REG=[['Floriano',5],['Nova Floresta',10]],CFG={a:1080,f:1350,d:[2,3,4,5,6]};
 let EX={Bacon:8,Calabresa:8,Frango:8,'Carne Moída':8,Ovo:4,Presunto:4,Mussarela:4,Cheddar:4,Catupiry:4,Salsicha:4,Hambúrguer:10,Alcatra:10,'Filé de Frango':10,Milho:4,Tomate:2,Alface:2,Cebola:2,'Ovo de Codorna':4};
 /* >>> LINK DA PLANILHA: cole aqui o ID (trecho entre /d/ e /edit na URL do Google Sheets) <<< */
-const SID='1K1jpGLMKynaNeaU6zL6hoQ3aObksau7wJPUMHrNTF2Q';
+const SID='1R_zKJv_9-78U_m8_FvqZt5UNZ4cvR0BPW1Em2wRrCc4';
 let HADP=false,C='lanches',Q='',CART=[],O={},cur=null;
 const $=id=>document.getElementById(id);
 const R=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
@@ -398,6 +398,17 @@ const fv=(k,d)=>{const o=K[k];if(!o)return d;return act(k,o)?((o.v||'').trim()||
 const tgOn=k=>!K[k]||act(k),tgStrict=k=>!!(K[k]&&act(k));
 const lumOf=c=>{c=hx(c);if(!c)return .5;if(c.length===4)c='#'+[...c.slice(1)].map(x=>x+x).join('');const n=parseInt(c.slice(1),16);return(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255};
 const icoH=(ic,fb)=>/^https?:\/\//i.test(ic)?`<img src="${esc(fx(ic)||ic)}" alt="" onerror="this.outerHTML='<span class=em>${fb}</span>'">`:`<span class="em">${esc(ic)}</span>`;
+/* ---- AVISO EM IMAGEM (PNG) na tela de fechado — linhas fechado_aviso_imagem e fechado_aviso_manual (aba Loja).
+   Devolve o link da imagem (https) quando o aviso deve aparecer, ou '' quando não.
+   ATIVADO = sempre · DESATIVADO = nunca · AUTOMÁTICO = quando a loja está fora do horário (horários, folgas e feriados)
+   MANUAL = chave da linha de baixo (MOSTRAR AVISO / ESCONDER AVISO) · PROGRAMADO = só entre INÍCIO/FIM e nos DIAS da linha ---- */
+function sfcAv(){const o=K.fechado_aviso_imagem;if(!o)return '';const u=fx(o.v);if(!u)return '';
+ const m=md('fechado_aviso_imagem','ATIVADO');
+ if(m==='ATIVADO')return u;
+ if(m==='AUTOMATICO')return autoOpen()?'':u;
+ if(m==='MANUAL'){const c=pl(K.fechado_aviso_manual&&K.fechado_aviso_manual.st);return(c.startsWith('ESCOND')||c==='DESATIVADO'||c==='NAO'||c.startsWith('FECH'))?'':u}
+ if(m==='PROGRAMADO')return((o.i||o.f||o.d)&&winAny(o,0,1440))?u:'';
+ return ''}
 function sfcPeek(){try{sessionStorage.bk_peek='1'}catch(e){}siteUI()}
 /* ---- CONTADOR ONLINE (aba Remoto, chave online_visitantes): STATUS ATIVADO/DESATIVADO · VALOR OCULTO / DISCRETO / VISIVEL ---- */
 let ODL=0,ODT=0;
@@ -432,11 +443,12 @@ function siteUI(){try{onlineUI()}catch(e){}const mt=manut(),cl=!mt&&siteFechado(
   bw=tgStrict('fechado_botao_whatsapp')?((K.fechado_botao_whatsapp.v||'').trim()||'Chamar no WhatsApp'):'',
   bpT=bp?((K.fechado_botao_cardapio.v||'').trim()||'Ver cardápio'):'',
   calm=!!(K.fechado_animacoes&&!act('fechado_animacoes')),
-  cls='sfc e-'+sty+(nv?' e-nv':'')+(calm?' calm':''),V=[];
+  av=mt?'':sfcAv(),
+  cls='sfc e-'+sty+(nv?' e-nv':'')+(calm?' calm':'')+(av?' hav':''),V=[];
  if(acc)V.push('--o:'+acc);if(tc)V.push('--tc:'+tc);V.push('--ov:'+ov/100);
  if(custom){V.push('--bg:'+(bgc||(gr?gc[0]:img?'#000':sty==='neon'?'#0a0612':'#3b0764')));V.push('--t:'+(dk?'#fff':'#1a1410'));V.push('--m:'+(dk?'rgba(255,255,255,.75)':'rgba(0,0,0,.6)'))}
  const bgcss=gr||bgc||(sty==='vidro'?'linear-gradient(135deg,var(--o),color-mix(in srgb,var(--o) 45%,#3b0764))':sty==='neon'?(nv?'#0a0712':'#0a0612'):'');if(bgcss&&!img)V.push('background:'+bgcss);
- const sig=JSON.stringify([mt,tt,sm,row1,hrs,cls,V,img,ic,selo,bw,bpT]);
+ const sig=JSON.stringify([mt,tt,sm,row1,hrs,cls,V,img,ic,selo,bw,bpT,av]);
  if(!el){el=document.createElement('div');el.id='sfc';if(!$('sfcCss')){const st=document.createElement('style');st.id='sfcCss';st.textContent=`.sfc{position:fixed;inset:0;z-index:998;display:flex;overflow:auto;padding:24px;color:var(--t);perspective:1000px;background:var(--bg);background:radial-gradient(100% 55% at 50% 0%,color-mix(in srgb,var(--o) 18%,var(--bg)) 0%,var(--bg) 72%)}
 .sfc .bgl{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .sfc .sp{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),color-mix(in srgb,var(--o) 80%,#fff) 28%,var(--o) 55%,color-mix(in srgb,var(--o) 45%,#000) 100%);box-shadow:0 14px 24px -8px color-mix(in srgb,var(--o) 60%,transparent);opacity:.85;animation:sfcBob var(--d) ease-in-out infinite}
@@ -493,6 +505,9 @@ function siteUI(){try{onlineUI()}catch(e){}const mt=manut(),cl=!mt&&siteFechado(
 .sfc.calm *,.sfc.calm *:before,.sfc.calm *:after{animation:none!important}
 .sfc.calm .sp,.sfc.calm .rg{display:none}
 @keyframes sfcIn2{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.sfc .av{display:flex;justify-content:center;margin:0 0 68px;animation:sfcIn2 .7s .05s ease both}
+.sfc .av img{display:block;max-width:100%;max-height:min(40vh,260px);width:auto;height:auto;object-fit:contain;border-radius:12px;filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
+.sfc.hav .en{padding-top:0}
 .sfc.e-3d .fi{display:none}
 .sfc:not(.e-3d) .bgl,.sfc:not(.e-3d) .cw,.sfc:not(.e-3d) .cd:before,.sfc:not(.e-3d) .gs{display:none}
 .sfc:not(.e-3d) .en{perspective:none;animation:sfcIn2 .6s ease both}
@@ -537,7 +552,7 @@ function siteUI(){try{onlineUI()}catch(e){}const mt=manut(),cl=!mt&&siteFechado(
   front=ic?icoH(ic,mt?'🛠️':'🔒'):I(mt?'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>':store,1.7),
   back=ic?front:I(lock,1.7),flat=ic?icoH(ic,mt?'🛠️':'🔒'):`<span class="em">${mt?'🛠️':'🔒'}</span>`,
   acts=(bw||bpT)?`<div class="ac">${bw?`<a class="bt p" href="https://wa.me/${WA}" target="_blank" rel="noopener">💬 ${esc(bw)}</a>`:''}${bpT?`<button class="bt s" type="button" onclick="sfcPeek()">🍽️ ${esc(bpT)}</button>`:''}</div>`:'';
-  el.innerHTML=(img?`<div class="fim" style="background-image:url('${esc(img).replace(/'/g,'%27')}')"></div><div class="fov"></div>`:'')+`<div class="bgl"><i class="rg r1"></i><i class="rg r2"></i>${sph}</div><div class="en"><div class="tl"><div class="cd"><div class="cw"><div class="coin">${ed}<div class="fc ft">${front}</div><div class="fc bk">${back}</div></div></div><div class="fi">${flat}</div><div class="bg"><i></i>${esc(selo)}</div><h2>${esc(tt)}</h2>${sm?`<p class="sm">${esc(sm)}</p>`:''}${rows?`<div class="ln"></div><div class="inf">${rows}</div>`:''}${acts}</div><div class="gs"></div></div></div>`}
+  el.innerHTML=(img?`<div class="fim" style="background-image:url('${esc(img).replace(/'/g,'%27')}')"></div><div class="fov"></div>`:'')+`<div class="bgl"><i class="rg r1"></i><i class="rg r2"></i>${sph}</div><div class="en">${av?`<div class="av"><img src="${esc(av)}" alt="Aviso" onerror="var s=this.closest('.sfc');if(s)s.classList.remove('hav');this.parentNode.remove()"></div>`:''}<div class="tl"><div class="cd"><div class="cw"><div class="coin">${ed}<div class="fc ft">${front}</div><div class="fc bk">${back}</div></div></div><div class="fi">${flat}</div><div class="bg"><i></i>${esc(selo)}</div><h2>${esc(tt)}</h2>${sm?`<p class="sm">${esc(sm)}</p>`:''}${rows?`<div class="ln"></div><div class="inf">${rows}</div>`:''}${acts}</div><div class="gs"></div></div></div>`}
  document.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}})}
 function rtSlots(){const st=Math.max(5,num(val('retirada_horarios'))||15),n=new Date(),m=n.getHours()*60+n.getMinutes(),o=[];for(let k=0;k<8&&!o.length;k++){const d=(n.getDay()+k)%7,s=sd(d);if(!s.o)continue;for(let t=s.a;t<=s.f-st;t+=st)if(k>0||t>m)o.push([k,d,t])}return o}
 function rtShow(v){const b=$('rt');if(!b)return;const s=v==='Retirada no balcão'&&act('retirada_horarios')?rtSlots():[];b.style.display=s.length?'block':'none';if(!s.length)return;const W=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],ad=kv('endereco');$('rth').innerHTML='<option value="">Escolha o horário</option>'+s.map(x=>{const l=(x[0]===0?'Hoje':x[0]===1?'Amanhã':W[x[1]])+' às '+tmf(x[2]);return`<option value="${l}">${l}</option>`}).join('');$('rta').textContent=ad?'📍 '+ad:''}
