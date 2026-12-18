@@ -290,7 +290,7 @@ const SPECIAL=P0.find(x=>x.special);
 let P=[],ORD=[],CI={},CL={},CR={},CLB={},CATS=[],OFF={},K={},REG=[['Floriano',5],['Nova Floresta',10]],CFG={a:1080,f:1350,d:[2,3,4,5,6]};
 let EX={Bacon:8,Calabresa:8,Frango:8,'Carne Moída':8,Ovo:4,Presunto:4,Mussarela:4,Cheddar:4,Catupiry:4,Salsicha:4,Hambúrguer:10,Alcatra:10,'Filé de Frango':10,Milho:4,Tomate:2,Alface:2,Cebola:2,'Ovo de Codorna':4};
 /* >>> LINK DA PLANILHA: cole aqui o ID (trecho entre /d/ e /edit na URL do Google Sheets) <<< */
-const SID='1R_zKJv_9-78U_m8_FvqZt5UNZ4cvR0BPW1Em2wRrCc4';
+const SID='1nncVfCASNheGZWLko_mhF-W7_Wos8hZ0DVwnZS_8zLg';
 let HADP=false,C='lanches',Q='',CART=[],O={},cur=null;
 const $=id=>document.getElementById(id);
 const R=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
@@ -409,6 +409,45 @@ function sfcAv(){const o=K.fechado_aviso_imagem;if(!o)return '';const u=fx(o.v);
  if(m==='MANUAL'){const c=pl(K.fechado_aviso_manual&&K.fechado_aviso_manual.st);return(c.startsWith('ESCOND')||c==='DESATIVADO'||c==='NAO'||c.startsWith('FECH'))?'':u}
  if(m==='PROGRAMADO')return((o.i||o.f||o.d)&&winAny(o,0,1440))?u:'';
  return ''}
+/* ---- NOME DA LOJA na tela de fechado (espaço acima do ícone) — linhas fechado_nome_loja e fechado_nome_manual (aba Loja).
+   VALOR = texto (vazio = usa o nome_loja). Devolve o texto quando deve aparecer, ou '' quando não.
+   ATIVADO = sempre · DESATIVADO = nunca · AUTOMÁTICO = quando a loja está fora do horário
+   MANUAL = chave da linha de baixo (MOSTRAR NOME / ESCONDER NOME) · PROGRAMADO = só entre INÍCIO/FIM e nos DIAS da linha
+   Sem a linha na planilha = ATIVADO (mostra o nome da loja) ---- */
+function sfcNome(){const o=K.fechado_nome_loja,vn=(val('nome_loja')&&val('nome_loja').toLowerCase()!=='nome_loja'?val('nome_loja'):'')||'LANCHONETE BARUKI',
+ t=(((o&&o.v)||'').trim()||vn).replace(/\|/g,' ').replace(/\s+/g,' ').trim();
+ if(!o)return t;
+ const m=md('fechado_nome_loja','ATIVADO');
+ if(m==='ATIVADO')return t;
+ if(m==='AUTOMATICO')return autoOpen()?'':t;
+ if(m==='MANUAL'){const c=pl(K.fechado_nome_manual&&K.fechado_nome_manual.st);return(c.startsWith('ESCOND')||c==='DESATIVADO'||c==='NAO'||c.startsWith('FECH'))?'':t}
+ if(m==='PROGRAMADO')return((o.i||o.f||o.d)&&winAny(o,0,1440))?t:'';
+ return ''}
+/* ---- LOGO na tela de fechado (acima do nome da loja) — linhas fechado_logo e fechado_logo_manual (aba Loja).
+   VALOR = link da imagem. Mesmos modos: ATIVADO · DESATIVADO · AUTOMÁTICO · MANUAL (MOSTRAR LOGO / ESCONDER LOGO) · PROGRAMADO ---- */
+function sfcLogo(){const o=K.fechado_logo;if(!o)return '';const u=fx(o.v);if(!u)return '';
+ const m=md('fechado_logo','ATIVADO');
+ if(m==='ATIVADO')return u;
+ if(m==='AUTOMATICO')return autoOpen()?'':u;
+ if(m==='MANUAL'){const c=pl(K.fechado_logo_manual&&K.fechado_logo_manual.st);return(c.startsWith('ESCOND')||c==='DESATIVADO'||c==='NAO'||c.startsWith('FECH'))?'':u}
+ if(m==='PROGRAMADO')return((o.i||o.f||o.d)&&winAny(o,0,1440))?u:'';
+ return ''}
+/* ---- ESTILOS EXTRAS DA TELA DE FECHADO (15 modelos sem neon) — cor de destaque padrão de cada um; a linha "Cor de destaque" da planilha vale mais ---- */
+const SFACC={aurora:'#8B5CF6',luxo:'#D4AF37',kraft:'#B5651D',ardosia:'#F7D56E',brutal:'#FF6B6B',jornal:'#B91C1C',ticket:'#E63946',placa:'#C1121F',polaroid:'#E76F51',pastel:'#EC6FA6',faixa:'#FFD400',marmore:'#B08D57',noir:'#D9A441',retro70:'#E76F51',neumo:'#FF6A00'};
+/* ---- VÍDEO DE FUNDO da tela de fechado — linha fechado_video_fundo (aba Loja). VALOR = link https:// de vídeo MP4/WEBM, YouTube, Vimeo ou Google Drive compartilhado.
+   Toca sozinho, sem som e em repetição. Se o link falhar, aparece a imagem de fundo (se houver). ---- */
+function sfcVid(u){u=(u||'').trim();if(!/^https:\/\//i.test(u))return '';let m,h='';
+ if(m=u.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/)){const id=m[1];
+  h='<iframe class="fvv" src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&mute=1&loop=1&playlist='+id+'&controls=0&modestbranding=1&playsinline=1&rel=0&disablekb=1&iv_load_policy=3" allow="autoplay; encrypted-media" tabindex="-1" aria-hidden="true"></iframe>'}
+ else if(m=u.match(/vimeo\.com\/(?:video\/)?(\d+)/)){
+  h='<iframe class="fvv" src="https://player.vimeo.com/video/'+m[1]+'?background=1&autoplay=1&muted=1&loop=1&autopause=0" allow="autoplay" tabindex="-1" aria-hidden="true"></iframe>'}
+ else if(m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]+)/)){
+  h='<video class="fvv" src="https://drive.google.com/uc?export=download&id='+m[1]+'" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture onerror="sfcVidFb(this,\''+m[1]+'\')"></video>'}
+ else h='<video class="fvv" src="'+esc(u)+'" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture preload="auto"></video>';
+ return '<div class="fvd">'+h+'</div>'}
+function sfcVidFb(v,id){try{const d=v.parentNode;d.innerHTML='<iframe class="fvv" src="https://drive.google.com/file/d/'+id+'/preview" allow="autoplay" tabindex="-1"></iframe>'}catch(e){}}
+function sfcPlay(el){try{el.querySelectorAll('video.fvv').forEach(v=>{v.muted=true;v.defaultMuted=true;const p=v.play();p&&p.catch&&p.catch(()=>{})});
+ if(!window.__sfvT){window.__sfvT=1;['touchstart','click','scroll'].forEach(ev=>document.addEventListener(ev,()=>{document.querySelectorAll('.sfc video.fvv').forEach(v=>{if(v.paused){try{v.play()}catch(e){}}})},{passive:true}))}}catch(e){}}
 function sfcPeek(){try{sessionStorage.bk_peek='1'}catch(e){}siteUI()}
 /* ---- CONTADOR ONLINE (aba Remoto, chave online_visitantes): STATUS ATIVADO/DESATIVADO · VALOR OCULTO / DISCRETO / VISIVEL ---- */
 let ODL=0,ODT=0;
@@ -432,24 +471,25 @@ function siteUI(){try{onlineUI()}catch(e){}const mt=manut(),cl=!mt&&siteFechado(
   sm=smRaw?smRaw.replace(/\{volta\}/g,vv):(!mt&&!row1&&!inT?'Voltamos em breve!':''),
   hrs=(!mt&&tgOn('fechado_horario')&&$('hd')&&$('hh')&&$('hd').textContent&&$('hh').textContent)?$('hd').textContent+', '+$('hh').textContent:'',
   stK=pl(fv('fechado_estilo','3D')).replace(/[^A-Z0-9]/g,''),NVC={VERMELHO:'#C1121F',VERMELHA:'#C1121F',RED:'#C1121F',AZUL:'#1E90FF',VERDE:'#00E676',ROSA:'#FF2D95',ROXO:'#A855F7',LARANJA:'#FF6A00',AMARELO:'#FFD600',CIANO:'#00E5FF',BRANCO:'#F5F5F5'},nvM=/^NEON([A-Z]+)$/.exec(stK),nv=!!(nvM&&NVC[nvM[1]]),
-  sty=nv?'neon':({'3D':'3d',CARTAO:'cartao',SIMPLES:'cartao',NEON:'neon',VIDRO:'vidro',MINIMAL:'minimal',MINIMALISTA:'minimal'})[stK]||'3d',
-  acc=hx(fv('fechado_cor_destaque',''))||(nv?NVC[nvM[1]]:''),bgc=hx(fv('fechado_cor_fundo','')),tc=hx(fv('fechado_cor_titulo','')),img=fx(fv('fechado_imagem_fundo','')),
+  sty=nv?'neon':({'3D':'3d',CARTAO:'cartao',SIMPLES:'cartao',NEON:'neon',VIDRO:'vidro',MINIMAL:'minimal',MINIMALISTA:'minimal',AURORA:'aurora',LUXO:'luxo',DOURADO:'luxo',KRAFT:'kraft',PAPELAO:'kraft',ARDOSIA:'ardosia',GIZ:'ardosia',BRUTAL:'brutal',BRUTALISTA:'brutal',JORNAL:'jornal',TICKET:'ticket',CUPOM:'ticket',PLACA:'placa',POLAROID:'polaroid',PASTEL:'pastel',FAIXA:'faixa',FITA:'faixa',MARMORE:'marmore',NOIR:'noir',RETRO70:'retro70',RETRO:'retro70',NEUMORFISMO:'neumo',NEUMORFICO:'neumo',NEUMO:'neumo'})[stK]||'3d',
+  acc=hx(fv('fechado_cor_destaque',''))||(nv?NVC[nvM[1]]:'')||SFACC[sty]||'',bgc=hx(fv('fechado_cor_fundo','')),tc=hx(fv('fechado_cor_titulo','')),img=fx(fv('fechado_imagem_fundo','')),vd=sfcVid(fv('fechado_video_fundo','')),
   ov=(n=>isNaN(n)?55:Math.max(0,Math.min(90,n)))(num(fv('fechado_escurecer','55'))),
   gv=fv('fechado_degrade',''),gc=gcols(gv),gr=gc.length>1?grad(gv,skPx('gradiente_angulo',0,360),S('gradiente_tipo')):'',
-  custom=!!(img||bgc||gr)||sty==='neon'||sty==='vidro',
-  dk=img?1:bgc?lumOf(bgc)<.55:gr?lumOf(gc[0])<.55:(sty==='neon'||sty==='vidro')?1:darkNow(),
+  custom=!!(img||vd||bgc||gr)||sty==='neon'||sty==='vidro',
+  dk=(img||vd)?1:bgc?lumOf(bgc)<.55:gr?lumOf(gc[0])<.55:(sty==='neon'||sty==='vidro')?1:darkNow(),
   ic=mt?(fv('manutencao_icone','🛠️')||'🛠️'):fv('fechado_icone',''),
   selo=mt?'MANUTENÇÃO':(fv('fechado_selo','FECHADO')||'FECHADO'),
   bw=tgStrict('fechado_botao_whatsapp')?((K.fechado_botao_whatsapp.v||'').trim()||'Chamar no WhatsApp'):'',
   bpT=bp?((K.fechado_botao_cardapio.v||'').trim()||'Ver cardápio'):'',
   calm=!!(K.fechado_animacoes&&!act('fechado_animacoes')),
-  av=mt?'':sfcAv(),
-  cls='sfc e-'+sty+(nv?' e-nv':'')+(calm?' calm':'')+(av?' hav':''),V=[];
+  av=mt?'':sfcAv(),nmT=mt?'':sfcNome(),lgU=mt?'':sfcLogo(),
+  cls='sfc e-'+sty+(nv?' e-nv':'')+(calm?' calm':'')+((av||nmT||lgU)?' hav':''),V=[];
  if(acc)V.push('--o:'+acc);if(tc)V.push('--tc:'+tc);V.push('--ov:'+ov/100);
- if(custom){V.push('--bg:'+(bgc||(gr?gc[0]:img?'#000':sty==='neon'?'#0a0612':'#3b0764')));V.push('--t:'+(dk?'#fff':'#1a1410'));V.push('--m:'+(dk?'rgba(255,255,255,.75)':'rgba(0,0,0,.6)'))}
- const bgcss=gr||bgc||(sty==='vidro'?'linear-gradient(135deg,var(--o),color-mix(in srgb,var(--o) 45%,#3b0764))':sty==='neon'?(nv?'#0a0712':'#0a0612'):'');if(bgcss&&!img)V.push('background:'+bgcss);
- const sig=JSON.stringify([mt,tt,sm,row1,hrs,cls,V,img,ic,selo,bw,bpT,av]);
- if(!el){el=document.createElement('div');el.id='sfc';if(!$('sfcCss')){const st=document.createElement('style');st.id='sfcCss';st.textContent=`.sfc{position:fixed;inset:0;z-index:998;display:flex;overflow:auto;padding:24px;color:var(--t);perspective:1000px;background:var(--bg);background:radial-gradient(100% 55% at 50% 0%,color-mix(in srgb,var(--o) 18%,var(--bg)) 0%,var(--bg) 72%)}
+ if(custom){V.push('--bg:'+(bgc||(gr?gc[0]:(img||vd)?'#000':sty==='neon'?'#0a0612':'#3b0764')));V.push('--t:'+(dk?'#fff':'#1a1410'));V.push('--m:'+(dk?'rgba(255,255,255,.75)':'rgba(0,0,0,.6)'))}
+ const bgcss=gr||bgc||(sty==='vidro'?'linear-gradient(135deg,var(--o),color-mix(in srgb,var(--o) 45%,#3b0764))':sty==='neon'?(nv?'#0a0712':'#0a0612'):'');if(bgcss&&!img&&!vd)V.push('background:'+bgcss);
+ const sig=JSON.stringify([mt,tt,sm,row1,hrs,cls,V,img,vd,ic,selo,bw,bpT,av,nmT,lgU]);
+ if(!el){el=document.createElement('div');el.id='sfc';if(!$('sfcCss')){const st=document.createElement('style');st.id='sfcCss';st.textContent=`@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:wght@600;800&family=Righteous&family=Space+Mono:wght@400;700&display=swap');
+.sfc{position:fixed;inset:0;z-index:998;display:flex;overflow:auto;padding:24px;color:var(--t);perspective:1000px;background:var(--bg);background:radial-gradient(100% 55% at 50% 0%,color-mix(in srgb,var(--o) 18%,var(--bg)) 0%,var(--bg) 72%)}
 .sfc .bgl{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .sfc .sp{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),color-mix(in srgb,var(--o) 80%,#fff) 28%,var(--o) 55%,color-mix(in srgb,var(--o) 45%,#000) 100%);box-shadow:0 14px 24px -8px color-mix(in srgb,var(--o) 60%,transparent);opacity:.85;animation:sfcBob var(--d) ease-in-out infinite}
 .sfc .sp:nth-child(odd){filter:blur(1.5px);opacity:.55}
@@ -505,9 +545,11 @@ function siteUI(){try{onlineUI()}catch(e){}const mt=manut(),cl=!mt&&siteFechado(
 .sfc.calm *,.sfc.calm *:before,.sfc.calm *:after{animation:none!important}
 .sfc.calm .sp,.sfc.calm .rg{display:none}
 @keyframes sfcIn2{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.sfc .av{display:flex;justify-content:center;margin:0 0 68px;animation:sfcIn2 .7s .05s ease both}
+.sfc .av{display:flex;flex-direction:column;align-items:center;gap:14px;justify-content:center;margin:0 0 68px;animation:sfcIn2 .7s .05s ease both}
 .sfc .av img{display:block;max-width:100%;max-height:min(40vh,260px);width:auto;height:auto;object-fit:contain;border-radius:12px;filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
 .sfc.hav .en{padding-top:0}
+.sfc .av img.lg{max-width:70%;max-height:min(22vh,120px);filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.sfc .av .nm{max-width:100%;text-align:center;font-weight:800;font-size:clamp(22px,7.2vw,30px);line-height:1.15;letter-spacing:.12em;text-transform:uppercase;color:var(--tc,var(--t));text-shadow:0 2px 14px rgba(0,0,0,.35);overflow-wrap:anywhere}
 .sfc.e-3d .fi{display:none}
 .sfc:not(.e-3d) .bgl,.sfc:not(.e-3d) .cw,.sfc:not(.e-3d) .cd:before,.sfc:not(.e-3d) .gs{display:none}
 .sfc:not(.e-3d) .en{perspective:none;animation:sfcIn2 .6s ease both}
@@ -540,6 +582,209 @@ function siteUI(){try{onlineUI()}catch(e){}const mt=manut(),cl=!mt&&siteFechado(
 .sfc.e-minimal .ln{box-shadow:none;width:36px;height:3px}
 .sfc.e-minimal .inf{background:none;border:0;border-top:1px solid color-mix(in srgb,var(--t) 15%,transparent);border-radius:0;box-shadow:none}
 .sfc.e-minimal .rw svg{background:none;color:var(--o);box-shadow:none}
+.sfc .fvd{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.sfc .fvd video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:none}
+.sfc .fvd iframe{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);transform:translate(-50%,-50%);border:0}
+@keyframes sfcSwing{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+/* ícone estático (dentro do cartão) nos modelos sem círculo flutuante */
+.sfc.e-jornal .fi,.sfc.e-ticket .fi,.sfc.e-placa .fi,.sfc.e-faixa .fi,.sfc.e-noir .fi{position:relative;left:auto;top:auto;margin:0 auto 14px;width:60px;height:60px}
+.sfc.e-jornal .fi .em,.sfc.e-ticket .fi .em,.sfc.e-placa .fi .em,.sfc.e-faixa .fi .em,.sfc.e-noir .fi .em{font-size:28px}
+.sfc.e-jornal:not(.hav) .en,.sfc.e-ticket:not(.hav) .en,.sfc.e-placa:not(.hav) .en,.sfc.e-faixa:not(.hav) .en,.sfc.e-noir:not(.hav) .en,.sfc.e-polaroid:not(.hav) .en{padding-top:16px}
+.sfc.e-placa:not(.hav) .en{padding-top:60px}
+.sfc.e-jornal .av,.sfc.e-ticket .av,.sfc.e-placa .av,.sfc.e-faixa .av,.sfc.e-noir .av,.sfc.e-polaroid .av{margin-bottom:26px}
+.sfc.e-jornal .cd,.sfc.e-ticket .cd,.sfc.e-placa .cd,.sfc.e-faixa .cd,.sfc.e-noir .cd{padding-top:28px}
+/* 1 · AURORA — vidro fosco sobre manchas de cor suaves */
+.sfc.e-aurora{--t:#fff;--m:rgba(255,255,255,.74);background:radial-gradient(55% 38% at 12% 8%,rgba(139,92,246,.6),transparent 70%),radial-gradient(50% 36% at 92% 18%,rgba(6,182,212,.45),transparent 70%),radial-gradient(70% 45% at 50% 104%,rgba(244,114,94,.5),transparent 70%),#0a0d1c}
+.sfc.e-aurora .cd{--t:#fff;--m:rgba(255,255,255,.74);background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);border:1px solid rgba(255,255,255,.2);box-shadow:0 30px 70px -30px rgba(0,0,0,.75)}
+.sfc.e-aurora h2{color:var(--tc,#fff)}
+.sfc.e-aurora .bg{background:linear-gradient(90deg,var(--o),#06b6d4)}
+.sfc.e-aurora .fi{background:linear-gradient(135deg,var(--o),#06b6d4);box-shadow:0 12px 26px -10px rgba(0,0,0,.6),inset 0 0 0 3px rgba(255,255,255,.3)}
+.sfc.e-aurora .ln{background:linear-gradient(90deg,var(--o),#06b6d4);box-shadow:none}
+.sfc.e-aurora .inf{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);box-shadow:none}
+.sfc.e-aurora .rw svg{background:linear-gradient(135deg,var(--o),#06b6d4);box-shadow:none}
+.sfc.e-aurora .bt.p{background:linear-gradient(90deg,var(--o),#06b6d4);box-shadow:none}
+/* 2 · LUXO — preto e dourado, serifa clássica */
+.sfc.e-luxo{--t:#f6ead2;--m:#c9b48a;background:radial-gradient(90% 50% at 50% 0%,#2a2113,#0b0907 70%)}
+.sfc.e-luxo .cd{--t:#f6ead2;--m:#c9b48a;background:linear-gradient(160deg,#17130d,#0e0b07);border:1px solid var(--o);border-radius:6px;box-shadow:0 30px 60px -28px #000;font-family:'Playfair Display',Georgia,serif}
+.sfc.e-luxo .cd:after{content:'';position:absolute;inset:7px;border:1px solid color-mix(in srgb,var(--o) 45%,transparent);border-radius:3px;pointer-events:none}
+.sfc.e-luxo h2{font-family:'Playfair Display',Georgia,serif;font-weight:800;letter-spacing:.02em;color:var(--tc,var(--o));text-shadow:none}
+.sfc.e-luxo .bg{background:none;border:1px solid var(--o);color:var(--o);border-radius:2px;letter-spacing:.34em;font-weight:600;padding:6px 14px;box-shadow:none}
+.sfc.e-luxo .bg i{background:var(--o)}
+.sfc.e-luxo .fi{background:#0e0b07;color:var(--o);box-shadow:0 0 0 1px var(--o),0 0 0 6px #0e0b07,0 0 0 7px color-mix(in srgb,var(--o) 55%,transparent)}
+.sfc.e-luxo .ln{width:70px;height:1px;box-shadow:none;background:linear-gradient(90deg,transparent,var(--o),transparent)}
+.sfc.e-luxo .inf{border-radius:4px;background:rgba(212,175,55,.06);border-color:color-mix(in srgb,var(--o) 35%,transparent);box-shadow:none}
+.sfc.e-luxo .rw svg{background:none;box-shadow:none;color:var(--o)}
+.sfc.e-luxo .bt{border-radius:3px}
+.sfc.e-luxo .bt.p{background:var(--o);color:#1a1405;box-shadow:none}
+/* 3 · KRAFT — papel pardo com costura */
+.sfc.e-kraft{--t:#3b2a1a;--m:#6f5236;background:#c9a77c repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 6px)}
+.sfc.e-kraft .cd{--t:#3b2a1a;--m:#6f5236;background:#f3e2c4;border:0;border-radius:10px;box-shadow:0 18px 30px -14px rgba(60,35,10,.6);transform:rotate(-1deg)}
+.sfc.e-kraft .cd:after{content:'';position:absolute;inset:9px;border:2px dashed #a07848;border-radius:6px;pointer-events:none}
+.sfc.e-kraft h2{font-family:'Archivo Black',Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--tc,#3b2a1a);text-shadow:none;font-size:26px}
+.sfc.e-kraft .bg{background:var(--o);color:#fff;border-radius:4px;letter-spacing:.2em;transform:rotate(-2deg);box-shadow:none}
+.sfc.e-kraft .fi{background:#f3e2c4;color:var(--o);box-shadow:0 0 0 4px var(--o),0 8px 14px -6px rgba(0,0,0,.4)}
+.sfc.e-kraft .ln{box-shadow:none;background:var(--o)}
+.sfc.e-kraft .inf{background:rgba(255,255,255,.5);border:1px dashed #a07848;border-radius:8px;box-shadow:none}
+.sfc.e-kraft .rw svg{background:var(--o);box-shadow:none;border-radius:50%}
+.sfc.e-kraft .bt{border-radius:6px}
+.sfc.e-kraft .bt.p{background:var(--o);box-shadow:none}
+/* 4 · ARDOSIA — lousa com moldura de madeira */
+.sfc.e-ardosia{--t:#f4f1e6;--m:#cfd6cf;background:radial-gradient(120% 70% at 50% 0%,#33423a,#1b2521)}
+.sfc.e-ardosia .cd{--t:#f4f1e6;--m:#cfd6cf;background:#26332d;border:10px solid #8b5e3c;border-color:#9a6a42 #7b5233 #6a4528 #8b5e3c;border-radius:8px;box-shadow:inset 0 0 40px rgba(0,0,0,.55),0 22px 40px -18px rgba(0,0,0,.75);font-family:'Caveat','Comic Sans MS',cursive;padding:60px 16px 22px}
+.sfc.e-ardosia h2{font-family:'Caveat','Comic Sans MS',cursive;font-size:44px;font-weight:700;color:var(--tc,#f4f1e6);text-shadow:0 0 2px rgba(255,255,255,.4)}
+.sfc.e-ardosia .sm,.sfc.e-ardosia .rw b{font-family:'Caveat','Comic Sans MS',cursive;font-size:22px;font-weight:600}
+.sfc.e-ardosia .rw small{font-size:13px}
+.sfc.e-ardosia .bg{background:none;border:2px dashed var(--o);color:var(--o);box-shadow:none;font-family:'Caveat',cursive;font-size:18px;letter-spacing:.14em}
+.sfc.e-ardosia .bg i{background:var(--o)}
+.sfc.e-ardosia .fi{background:#26332d;border:3px dashed var(--o);color:var(--o);box-shadow:none;top:-62px}
+.sfc.e-ardosia .ln{background:none;border-top:2px dashed rgba(255,255,255,.45);height:0;width:80%;box-shadow:none}
+.sfc.e-ardosia .inf{background:none;border:2px dashed rgba(255,255,255,.35);border-radius:10px;box-shadow:none}
+.sfc.e-ardosia .rw svg{background:none;box-shadow:none;color:var(--o)}
+.sfc.e-ardosia .bt{border-radius:10px;font-family:'Caveat',cursive;font-size:20px}
+.sfc.e-ardosia .bt.p{background:var(--o);color:#1c2622;box-shadow:none}
+/* 5 · BRUTAL — neobrutalismo: borda grossa e sombra dura */
+.sfc.e-brutal{--t:#111;--m:#333;background:#fff5cc repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 1px,transparent 1px 28px)}
+.sfc.e-brutal .cd{--t:#111;--m:#333;background:#fff;border:4px solid #111;border-radius:0;box-shadow:10px 10px 0 #111}
+.sfc.e-brutal h2{font-family:'Archivo Black',Impact,sans-serif;text-transform:uppercase;font-size:28px;letter-spacing:-.01em;color:var(--tc,#111);text-shadow:none}
+.sfc.e-brutal .bg{background:var(--o);color:#111;border:3px solid #111;border-radius:0;box-shadow:4px 4px 0 #111;font-family:'Archivo Black',Impact,sans-serif;letter-spacing:.1em}
+.sfc.e-brutal .bg i{background:#111}
+.sfc.e-brutal .fi{background:var(--o);color:#111;border-radius:0;border:4px solid #111;box-shadow:5px 5px 0 #111}
+.sfc.e-brutal .ln{height:6px;border-radius:0;background:#111;box-shadow:none;width:60px}
+.sfc.e-brutal .inf{border:3px solid #111;border-radius:0;background:#fff;box-shadow:5px 5px 0 #111}
+.sfc.e-brutal .rw svg{border-radius:0;background:var(--o);color:#111;box-shadow:none;border:2px solid #111}
+.sfc.e-brutal .bt{border-radius:0;border:3px solid #111;box-shadow:4px 4px 0 #111;color:#111}
+.sfc.e-brutal .bt.p{background:var(--o)}
+.sfc.e-brutal .bt.s{background:#fff}
+/* 6 · JORNAL — manchete de jornal impresso */
+.sfc.e-jornal{--t:#1a1a1a;--m:#555;background:#e5dfcf repeating-linear-gradient(0deg,rgba(0,0,0,.03) 0 1px,transparent 1px 3px)}
+.sfc.e-jornal .cd{--t:#1a1a1a;--m:#4a4a4a;background:#f7f3e8;border:1px solid #1a1a1a;border-radius:0;box-shadow:0 0 0 5px #f7f3e8,0 0 0 6px #1a1a1a,0 24px 40px -22px rgba(0,0,0,.5);font-family:'Playfair Display',Georgia,serif;padding-top:48px}
+.sfc.e-jornal .cd:after{content:'EDIÇÃO EXTRA · AVISO IMPORTANTE';position:absolute;top:12px;left:14px;right:14px;text-align:center;font:700 9.5px/1 Georgia,serif;letter-spacing:.18em;padding-bottom:8px;border-bottom:3px double #1a1a1a}
+.sfc.e-jornal .fi{background:#1a1a1a;color:#f7f3e8;border-radius:0;box-shadow:none}
+.sfc.e-jornal h2{font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:30px;text-transform:uppercase;line-height:1.1;color:var(--tc,#1a1a1a);text-shadow:none}
+.sfc.e-jornal .bg{background:var(--o);color:#fff;border-radius:0;letter-spacing:.25em;box-shadow:none}
+.sfc.e-jornal .ln{width:100%;height:4px;border-top:1px solid #1a1a1a;border-bottom:1px solid #1a1a1a;background:none;box-shadow:none;border-radius:0}
+.sfc.e-jornal .inf{background:none;border:0;border-top:1px solid #1a1a1a;border-bottom:1px solid #1a1a1a;border-radius:0;box-shadow:none}
+.sfc.e-jornal .rw svg{background:none;color:var(--o);box-shadow:none;padding:5px}
+.sfc.e-jornal .bt{border-radius:0}
+.sfc.e-jornal .bt.p{background:#1a1a1a;box-shadow:none}
+/* 7 · TICKET — cupom fiscal com borda serrilhada */
+.sfc.e-ticket{--t:#222;--m:#666;background:#d6d6d2 repeating-linear-gradient(135deg,rgba(0,0,0,.03) 0 6px,transparent 6px 12px)}
+.sfc.e-ticket .cd{--t:#222;--m:#666;background:#fff;border:0;border-radius:2px;font-family:'Space Mono','Courier New',monospace;padding-bottom:6px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;filter:drop-shadow(0 14px 14px rgba(0,0,0,.25))}
+.sfc.e-ticket .cd:after{content:'';display:block;height:34px;margin:22px 0 22px;background:repeating-linear-gradient(90deg,#222 0 2px,transparent 2px 4px,#222 4px 5px,transparent 5px 9px,#222 9px 12px,transparent 12px 14px)}
+.sfc.e-ticket .fi{background:#222;color:#fff;border-radius:6px;box-shadow:none}
+.sfc.e-ticket h2{font-family:'Space Mono','Courier New',monospace;font-weight:700;font-size:22px;text-transform:uppercase;color:var(--tc,#222);text-shadow:none}
+.sfc.e-ticket .bg{background:var(--o);color:#fff;border-radius:0;letter-spacing:.2em;box-shadow:none}
+.sfc.e-ticket .ln{width:100%;height:0;background:none;border-top:2px dashed #999;box-shadow:none;border-radius:0}
+.sfc.e-ticket .inf{background:none;border:0;border-top:2px dashed #999;border-bottom:2px dashed #999;border-radius:0;box-shadow:none}
+.sfc.e-ticket .rw svg{background:none;color:#222;box-shadow:none;padding:5px}
+.sfc.e-ticket .bt{border-radius:0;font-family:'Space Mono','Courier New',monospace}
+.sfc.e-ticket .bt.p{background:#222;box-shadow:none}
+/* 8 · PLACA — placa pendurada de porta, balançando */
+.sfc.e-placa{--t:#fff;--m:rgba(255,255,255,.84);background:linear-gradient(180deg,#2b3a4a,#1b2631)}
+.sfc.e-placa .cd{--t:#fff;--m:rgba(255,255,255,.84);background:var(--o);border:6px solid #fff;border-radius:18px;box-shadow:0 0 0 3px var(--o),0 24px 40px -16px rgba(0,0,0,.6);transform-origin:50% -46px;animation:sfcSwing 4s ease-in-out infinite alternate}
+.sfc.e-placa .cd:before{display:block;content:'';position:absolute;inset:auto;left:19%;width:31%;top:-52px;height:46px;border-radius:0;background:linear-gradient(to top left,transparent calc(50% - 1.5px),#e6e1d6 calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px));background-size:100% 100%;animation:none;transform:none}
+.sfc.e-placa .cd:after{display:block;content:'';position:absolute;left:50%;width:31%;top:-52px;height:46px;background:linear-gradient(to top right,transparent calc(50% - 1.5px),#e6e1d6 calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+.sfc.e-placa .fi{background:#fff;color:var(--o);box-shadow:none}
+.sfc.e-placa h2{color:var(--tc,#fff);text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.sfc.e-placa .bg{background:#fff;color:var(--o);font-size:14px;padding:8px 20px;border-radius:8px;letter-spacing:.3em;box-shadow:none}
+.sfc.e-placa .bg i{background:var(--o)}
+.sfc.e-placa .ln{background:#fff;height:3px;box-shadow:none}
+.sfc.e-placa .inf{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.7);border-radius:12px;box-shadow:none}
+.sfc.e-placa .rw svg{background:#fff;color:var(--o);box-shadow:none}
+.sfc.e-placa .bt.p{background:#fff;color:var(--o);box-shadow:none}
+.sfc.e-placa .bt.s{color:#fff;border-color:rgba(255,255,255,.7)}
+/* 9 · POLAROID — foto instantânea inclinada com fita */
+.sfc.e-polaroid{--t:#2b2118;--m:#6b5a4a;background:linear-gradient(135deg,#d9cdb8,#efe6d6)}
+.sfc.e-polaroid .cd{--t:#2b2118;--m:#6b5a4a;background:#fffdf8;border:0;border-radius:4px;padding:20px 18px 26px;box-shadow:0 22px 34px -14px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.15);transform:rotate(-2.5deg)}
+.sfc.e-polaroid .fi{position:relative;left:auto;top:auto;margin:0 0 18px;width:100%;height:150px;border-radius:2px;background:linear-gradient(135deg,var(--o),color-mix(in srgb,var(--o) 55%,#000));box-shadow:inset 0 0 40px rgba(0,0,0,.25)}
+.sfc.e-polaroid .fi .em{font-size:64px}
+.sfc.e-polaroid .bg{position:absolute;top:-12px;left:50%;margin-left:-60px;width:120px;justify-content:center;background:rgba(255,232,150,.9);color:#6a5200;border-radius:2px;transform:rotate(-3deg);box-shadow:0 2px 4px rgba(0,0,0,.2);letter-spacing:.2em;z-index:2}
+.sfc.e-polaroid .bg i{background:#6a5200}
+.sfc.e-polaroid h2{font-family:'Caveat','Comic Sans MS',cursive;font-size:40px;font-weight:700;margin-top:0;color:var(--tc,#2b2118);text-shadow:none}
+.sfc.e-polaroid .sm{font-family:'Caveat','Comic Sans MS',cursive;font-size:21px}
+.sfc.e-polaroid .ln{display:none}
+.sfc.e-polaroid .inf{margin-top:16px;border:0;background:#f4efe4;border-radius:4px;box-shadow:none}
+.sfc.e-polaroid .rw svg{background:none;color:var(--o);box-shadow:none;padding:5px}
+.sfc.e-polaroid .bt{border-radius:4px}
+.sfc.e-polaroid .bt.p{background:var(--o);box-shadow:none}
+/* 10 · PASTEL — cantos bem redondos e cores doces */
+.sfc.e-pastel{--t:#4a2f40;--m:#8a6a7d;background:linear-gradient(160deg,#ffe3ef,#e8e1ff 50%,#d9f2ff)}
+.sfc.e-pastel .cd{--t:#4a2f40;--m:#8a6a7d;background:#fff;border:0;border-radius:36px;box-shadow:0 24px 50px -22px rgba(190,100,150,.5),0 0 0 8px rgba(255,255,255,.55)}
+.sfc.e-pastel .fi{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--o) 25%,#fff));color:var(--o);box-shadow:0 10px 20px -8px color-mix(in srgb,var(--o) 55%,transparent),0 0 0 6px #fff}
+.sfc.e-pastel .bg{background:color-mix(in srgb,var(--o) 16%,#fff);color:var(--o);box-shadow:none}
+.sfc.e-pastel .bg i{background:var(--o)}
+.sfc.e-pastel h2{color:var(--tc,#4a2f40);text-shadow:none}
+.sfc.e-pastel .ln{width:48px;height:6px;border-radius:6px;background:linear-gradient(90deg,#f9a8d4,#a5b4fc,#7dd3fc);box-shadow:none}
+.sfc.e-pastel .inf{border-radius:22px;background:#fdf6fb;border:0;box-shadow:none}
+.sfc.e-pastel .rw svg{border-radius:50%;background:color-mix(in srgb,var(--o) 16%,#fff);color:var(--o);box-shadow:none}
+.sfc.e-pastel .bt{border-radius:999px}
+.sfc.e-pastel .bt.p{background:var(--o);box-shadow:none}
+/* 11 · FAIXA — fita zebrada de interdição */
+.sfc.e-faixa{--t:#fff;--m:rgba(255,255,255,.78);background:linear-gradient(180deg,#232323,#121212);overflow-x:hidden}
+.sfc.e-faixa .cd{--t:#fff;--m:rgba(255,255,255,.78);background:none;border:0;border-radius:0;box-shadow:none;padding:78px 6px 78px}
+.sfc.e-faixa .cd:before{display:block;content:'';position:absolute;inset:auto;left:-40vw;width:180vw;top:10px;height:36px;border-radius:0;background:repeating-linear-gradient(45deg,var(--o) 0 18px,#111 18px 36px);transform:rotate(-4deg);animation:none;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.sfc.e-faixa .cd:after{content:'';position:absolute;left:-40vw;width:180vw;bottom:10px;height:36px;background:repeating-linear-gradient(45deg,var(--o) 0 18px,#111 18px 36px);transform:rotate(3deg);box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.sfc.e-faixa .fi{background:var(--o);color:#111;box-shadow:0 0 0 4px #111,0 0 0 6px var(--o)}
+.sfc.e-faixa h2{font-family:'Archivo Black',Impact,sans-serif;text-transform:uppercase;font-size:32px;color:var(--tc,#fff);text-shadow:none}
+.sfc.e-faixa .bg{background:var(--o);color:#111;border-radius:0;box-shadow:none;letter-spacing:.22em}
+.sfc.e-faixa .bg i{background:#111}
+.sfc.e-faixa .ln{background:var(--o);box-shadow:none;border-radius:0;width:60px}
+.sfc.e-faixa .inf{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);border-radius:0;box-shadow:none}
+.sfc.e-faixa .rw svg{background:var(--o);color:#111;box-shadow:none;border-radius:0}
+.sfc.e-faixa .bt{border-radius:0}
+.sfc.e-faixa .bt.p{background:var(--o);color:#111;box-shadow:none}
+/* 12 · MARMORE — claro e elegante, detalhe em bronze */
+.sfc.e-marmore{--t:#2c2a28;--m:#7d766d;background:repeating-linear-gradient(118deg,rgba(0,0,0,.035) 0 1px,transparent 1px 90px),repeating-linear-gradient(62deg,rgba(0,0,0,.025) 0 1px,transparent 1px 140px),linear-gradient(135deg,#f7f5f1,#e1ddd5)}
+.sfc.e-marmore .cd{--t:#2c2a28;--m:#7d766d;background:linear-gradient(145deg,#fff,#f3f0ea);border:1px solid #e0dbd2;border-radius:22px;box-shadow:0 30px 60px -30px rgba(60,50,30,.5),inset 0 0 0 6px #fff,inset 0 0 0 7px color-mix(in srgb,var(--o) 40%,#e0dbd2);font-family:'Cormorant Garamond',Georgia,serif}
+.sfc.e-marmore h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:38px;color:var(--tc,#2c2a28);text-shadow:none}
+.sfc.e-marmore .sm{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:18px}
+.sfc.e-marmore .bg{background:none;color:var(--o);border:1px solid var(--o);letter-spacing:.28em;box-shadow:none}
+.sfc.e-marmore .bg i{background:var(--o)}
+.sfc.e-marmore .fi{background:#fff;color:var(--o);box-shadow:0 0 0 1px var(--o),0 0 0 7px #fff,0 0 0 8px color-mix(in srgb,var(--o) 40%,transparent),0 14px 24px -10px rgba(0,0,0,.25)}
+.sfc.e-marmore .ln{width:54px;height:1px;background:var(--o);box-shadow:none}
+.sfc.e-marmore .inf{background:rgba(255,255,255,.75);border:1px solid #e6e0d4;border-radius:14px;box-shadow:none}
+.sfc.e-marmore .rw svg{background:none;color:var(--o);box-shadow:none}
+.sfc.e-marmore .bt{border-radius:999px}
+.sfc.e-marmore .bt.p{background:var(--o);box-shadow:none}
+/* 13 · NOIR — escuro editorial, alinhado à esquerda */
+.sfc.e-noir{--t:#f2f2f2;--m:#9a9a9f;background:linear-gradient(180deg,#111113,#070708)}
+.sfc.e-noir .cd{--t:#f2f2f2;--m:#9a9a9f;background:#141416;border:1px solid #26262a;border-left:4px solid var(--o);border-radius:4px;text-align:left;padding:28px 22px;box-shadow:0 26px 50px -26px #000}
+.sfc.e-noir .fi{margin:0 0 16px;width:52px;height:52px;border-radius:10px;background:#1d1d20;color:var(--o);box-shadow:none;border:1px solid #2c2c31}
+.sfc.e-noir .bg{background:none;color:var(--o);padding:0;letter-spacing:.32em;box-shadow:none;font-size:11px}
+.sfc.e-noir .bg i{background:var(--o)}
+.sfc.e-noir h2{font-weight:300;font-size:32px;letter-spacing:-.02em;margin-top:12px;color:var(--tc,#f2f2f2);text-shadow:none}
+.sfc.e-noir .ln{margin:18px 0;width:100%;height:1px;background:#26262a;box-shadow:none}
+.sfc.e-noir .inf{background:none;border:0;border-radius:0;box-shadow:none}
+.sfc.e-noir .rw{padding:10px 0}
+.sfc.e-noir .rw svg{background:none;color:var(--o);box-shadow:none;padding:6px 6px 6px 0}
+.sfc.e-noir .bt{border-radius:4px}
+.sfc.e-noir .bt.p{background:var(--o);color:#0c0c0d;box-shadow:none}
+/* 14 · RETRO70 — anos 70, faixas e sombra deslocada */
+.sfc.e-retro70{--t:#3b1f14;--m:#7a4a35;background:radial-gradient(circle at 50% 24%,#ffd98e 0 84px,transparent 85px),linear-gradient(180deg,#f6d9a8 0 58%,#f4a261 58% 64%,#e76f51 64% 70%,#c1440e 70% 76%,#7a2e12 76%)}
+.sfc.e-retro70 .cd{--t:#3b1f14;--m:#7a4a35;background:#fff3dc;border:4px solid #3b1f14;border-radius:28px;box-shadow:8px 8px 0 var(--o)}
+.sfc.e-retro70 h2{font-family:'Righteous','Poppins',sans-serif;font-size:32px;color:var(--tc,#3b1f14);text-shadow:3px 3px 0 color-mix(in srgb,var(--o) 60%,#fff)}
+.sfc.e-retro70 .bg{background:#3b1f14;color:#ffe9c2;box-shadow:none;letter-spacing:.2em}
+.sfc.e-retro70 .bg i{background:var(--o)}
+.sfc.e-retro70 .fi{background:var(--o);color:#fff3dc;border:4px solid #3b1f14;box-shadow:4px 4px 0 #3b1f14}
+.sfc.e-retro70 .ln{height:12px;width:90px;border-radius:6px;background:linear-gradient(#e76f51 0 33%,#f4a261 33% 66%,#2a9d8f 66%);box-shadow:none}
+.sfc.e-retro70 .inf{background:#fff;border:3px solid #3b1f14;border-radius:18px;box-shadow:none}
+.sfc.e-retro70 .rw svg{background:var(--o);box-shadow:none;border-radius:50%}
+.sfc.e-retro70 .bt{border:3px solid #3b1f14;box-shadow:3px 3px 0 #3b1f14;color:#fff}
+.sfc.e-retro70 .bt.p{background:var(--o)}
+.sfc.e-retro70 .bt.s{color:#3b1f14;background:#fff}
+/* 15 · NEUMORFISMO — relevo suave, tudo da mesma cor */
+.sfc.e-neumo{--t:#4a5160;--m:#8a92a2;background:#e3e8ef}
+.sfc.e-neumo .cd{--t:#4a5160;--m:#8a92a2;background:#e3e8ef;border:0;border-radius:32px;box-shadow:14px 14px 28px #c3c9d3,-14px -14px 28px #fff}
+.sfc.e-neumo .fi{background:#e3e8ef;color:var(--o);box-shadow:8px 8px 16px #c3c9d3,-8px -8px 16px #fff}
+.sfc.e-neumo .bg{background:#e3e8ef;color:var(--o);box-shadow:inset 4px 4px 8px #c3c9d3,inset -4px -4px 8px #fff}
+.sfc.e-neumo .bg i{background:var(--o)}
+.sfc.e-neumo h2{color:var(--tc,#3a4150);text-shadow:none}
+.sfc.e-neumo .ln{width:44px;height:5px;border-radius:5px;background:var(--o);box-shadow:none}
+.sfc.e-neumo .inf{background:#e3e8ef;border:0;border-radius:22px;box-shadow:inset 6px 6px 12px #c3c9d3,inset -6px -6px 12px #fff}
+.sfc.e-neumo .rw+.rw{border-top-color:rgba(0,0,0,.05)}
+.sfc.e-neumo .rw svg{background:#e3e8ef;color:var(--o);box-shadow:4px 4px 8px #c3c9d3,-4px -4px 8px #fff;border-radius:12px}
+.sfc.e-neumo .bt{border-radius:16px;background:#e3e8ef;color:var(--t);box-shadow:6px 6px 12px #c3c9d3,-6px -6px 12px #fff;border:0}
+.sfc.e-neumo .bt.p{color:var(--o)}
 `;document.head.appendChild(st)}document.body.appendChild(el)}
  if(el.dataset.sig!==sig){el.dataset.sig=sig;el.className=cls;el.setAttribute('style',V.join(';'));
   const I=(d,c)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${c||1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`,
@@ -552,8 +797,8 @@ function siteUI(){try{onlineUI()}catch(e){}const mt=manut(),cl=!mt&&siteFechado(
   front=ic?icoH(ic,mt?'🛠️':'🔒'):I(mt?'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>':store,1.7),
   back=ic?front:I(lock,1.7),flat=ic?icoH(ic,mt?'🛠️':'🔒'):`<span class="em">${mt?'🛠️':'🔒'}</span>`,
   acts=(bw||bpT)?`<div class="ac">${bw?`<a class="bt p" href="https://wa.me/${WA}" target="_blank" rel="noopener">💬 ${esc(bw)}</a>`:''}${bpT?`<button class="bt s" type="button" onclick="sfcPeek()">🍽️ ${esc(bpT)}</button>`:''}</div>`:'';
-  el.innerHTML=(img?`<div class="fim" style="background-image:url('${esc(img).replace(/'/g,'%27')}')"></div><div class="fov"></div>`:'')+`<div class="bgl"><i class="rg r1"></i><i class="rg r2"></i>${sph}</div><div class="en">${av?`<div class="av"><img src="${esc(av)}" alt="Aviso" onerror="var s=this.closest('.sfc');if(s)s.classList.remove('hav');this.parentNode.remove()"></div>`:''}<div class="tl"><div class="cd"><div class="cw"><div class="coin">${ed}<div class="fc ft">${front}</div><div class="fc bk">${back}</div></div></div><div class="fi">${flat}</div><div class="bg"><i></i>${esc(selo)}</div><h2>${esc(tt)}</h2>${sm?`<p class="sm">${esc(sm)}</p>`:''}${rows?`<div class="ln"></div><div class="inf">${rows}</div>`:''}${acts}</div><div class="gs"></div></div></div>`}
- document.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}})}
+  el.innerHTML=((img||vd)?(img?`<div class="fim" style="background-image:url('${esc(img).replace(/'/g,'%27')}')"></div>`:'')+vd+`<div class="fov"></div>`:'')+`<div class="bgl"><i class="rg r1"></i><i class="rg r2"></i>${sph}</div><div class="en">${(av||nmT||lgU)?`<div class="av">${av?`<img src="${esc(av)}" alt="Aviso" onerror="var p=this.parentNode;this.remove();if(!p.children.length){var s=p.closest('.sfc');if(s)s.classList.remove('hav');p.remove()}">`:''}${lgU?`<img class="lg" src="${esc(lgU)}" alt="Logo" onerror="var p=this.parentNode;this.remove();if(!p.children.length){var s=p.closest('.sfc');if(s)s.classList.remove('hav');p.remove()}">`:''}${nmT?`<div class="nm">${esc(nmT)}</div>`:''}</div>`:''}<div class="tl"><div class="cd"><div class="cw"><div class="coin">${ed}<div class="fc ft">${front}</div><div class="fc bk">${back}</div></div></div><div class="fi">${flat}</div><div class="bg"><i></i>${esc(selo)}</div><h2>${esc(tt)}</h2>${sm?`<p class="sm">${esc(sm)}</p>`:''}${rows?`<div class="ln"></div><div class="inf">${rows}</div>`:''}${acts}</div><div class="gs"></div></div></div>`}
+ document.querySelectorAll('video:not(.fvv)').forEach(v=>{try{v.pause()}catch(e){}});sfcPlay(el)}
 function rtSlots(){const st=Math.max(5,num(val('retirada_horarios'))||15),n=new Date(),m=n.getHours()*60+n.getMinutes(),o=[];for(let k=0;k<8&&!o.length;k++){const d=(n.getDay()+k)%7,s=sd(d);if(!s.o)continue;for(let t=s.a;t<=s.f-st;t+=st)if(k>0||t>m)o.push([k,d,t])}return o}
 function rtShow(v){const b=$('rt');if(!b)return;const s=v==='Retirada no balcão'&&act('retirada_horarios')?rtSlots():[];b.style.display=s.length?'block':'none';if(!s.length)return;const W=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],ad=kv('endereco');$('rth').innerHTML='<option value="">Escolha o horário</option>'+s.map(x=>{const l=(x[0]===0?'Hoje':x[0]===1?'Amanhã':W[x[1]])+' às '+tmf(x[2]);return`<option value="${l}">${l}</option>`}).join('');$('rta').textContent=ad?'📍 '+ad:''}
 function shareM(){const u=location.href.split('#')[0],t=val('nome_loja')||'Cardápio';if(navigator.share)navigator.share({title:t,text:'Confira o cardápio: '+t,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>toast('Link copiado!'),()=>toast(u));else toast(u)}
