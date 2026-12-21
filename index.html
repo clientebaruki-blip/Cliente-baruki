@@ -240,10 +240,36 @@ html #stsec .sy-b{gap:4px}
 #stsec .sy-b:not(.seen) .sy-r{background:#39ff14}
 @keyframes syPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 </style>
+<style id="cron-css">
+.info .cron{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 1 auto;min-width:0;max-width:100%;position:relative;padding:6px 14px;border-radius:var(--cron-r,999px);background-color:var(--o);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18);text-align:center;transition:background-color .4s,color .4s;--cron-z:1}
+.info .cron[hidden]{display:none!important}
+.info .cron.f-pilula{--cron-r:999px}
+.info .cron.f-cartao{--cron-r:14px}
+.info .cron.f-quadrado{--cron-r:6px}
+.info .cron-l,.info .cron-t,.info .cron-m{display:block;color:inherit;margin:0;max-width:100%;white-space:normal}
+.info .cron-l{font-size:calc(11px * var(--cron-z));font-weight:700;opacity:.95;line-height:1.2}
+.info .cron-t{font-size:calc(20px * var(--cron-z));font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.5px;line-height:1.1}
+.info .cron-m{font-size:calc(10.5px * var(--cron-z));font-weight:600;opacity:.92;line-height:1.25;white-space:pre-line}
+.info .cron-l:empty,.info .cron-m:empty{display:none}
+.info .cron-p{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:800;background:#111;color:#fff;padding:2px 7px;border-radius:9px;letter-spacing:.5px;display:block}
+.info .cron-p[hidden]{display:none}
+.info .cron.an-pulsar{animation:cronPulse 1.2s ease-in-out infinite}
+.info .cron.an-pulsar.urg{animation-duration:.6s}
+.info .cron.an-brilho{background-image:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);background-size:260% 100%;animation:cronShine 2.4s linear infinite}
+.info .cron.an-piscar{animation:cronBlink 1s steps(2,start) infinite}
+@keyframes cronPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes cronShine{from{background-position:130% 0}to{background-position:-130% 0}}
+@keyframes cronBlink{to{opacity:.35}}
+/* celular estreito: o cronômetro vai para uma faixa cheia embaixo, sem apertar o texto */
+@media (max-width:460px){.info{flex-wrap:wrap;row-gap:10px}.info>.st{order:2}.info>div:first-child{flex:1 1 auto}.info>.cron{order:3;flex:1 0 100%;max-width:none}}
+@media (min-width:461px) and (max-width:620px){.info .cron-t{font-size:calc(18px * var(--cron-z))}}
+/* cronômetro logo ao lado do selo ABERTO/FECHADO (sem ficar no meio do cabeçalho) */
+@media (min-width:461px){.info{justify-content:flex-start}.info>div:first-child{margin-right:auto}.info>.cron{margin-right:10px}}
+</style>
 </head>
 <body>
 <header><div class="top"><div class="brand" id="br">LANCHONETE<small>BARUKI</small></div><div><button class="hb" onclick="hist()">🧾 Pedidos</button></div></div><div id="slg" hidden></div></header>
-<div class="info"><div><b id="hd">Terça a sábado</b><span id="hh">18:00 às 22:30</span></div><div class="st" id="st"><i></i><span>...</span></div></div>
+<div class="info"><div><b id="hd">Terça a sábado</b><span id="hh">18:00 às 22:30</span></div><div class="cron f-pilula" id="cron" hidden role="timer" aria-label="Tempo para o fechamento"><span class="cron-p" id="cronP" hidden>PRÉVIA</span><span class="cron-l" id="cronL"></span><span class="cron-t" id="cronT">00:00</span><span class="cron-m" id="cronM"></span></div><div class="st" id="st"><i></i><span>...</span></div></div>
 <div class="wrap" id="bw" hidden><div class="bn" id="bn"><div class="bt" id="bt"></div><div class="bd" id="bd"></div></div></div>
 <style id="online-discreto-style">
 #onlineDiscreto{position:relative;margin:2px 0 0;min-height:10px;line-height:0}
@@ -290,7 +316,7 @@ const SPECIAL=P0.find(x=>x.special);
 let P=[],ORD=[],CI={},CL={},CR={},CLB={},CATS=[],OFF={},K={},REG=[['Floriano',5],['Nova Floresta',10]],CFG={a:1080,f:1350,d:[2,3,4,5,6]};
 let EX={Bacon:8,Calabresa:8,Frango:8,'Carne Moída':8,Ovo:4,Presunto:4,Mussarela:4,Cheddar:4,Catupiry:4,Salsicha:4,Hambúrguer:10,Alcatra:10,'Filé de Frango':10,Milho:4,Tomate:2,Alface:2,Cebola:2,'Ovo de Codorna':4};
 /* >>> LINK DA PLANILHA: cole aqui o ID (trecho entre /d/ e /edit na URL do Google Sheets) <<< */
-const SID='1nncVfCASNheGZWLko_mhF-W7_Wos8hZ0DVwnZS_8zLg';
+const SID='1xCEgzQPZwhLVHU13kGlA-dXQBXYPBPMat2SxVrgQg_M';
 let HADP=false,C='lanches',Q='',CART=[],O={},cur=null;
 const $=id=>document.getElementById(id);
 const R=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
@@ -1705,5 +1731,63 @@ setInterval(evalS,3000);setInterval(load,8000);load();
 })();
 </script>
 
+<script id="cronJs">
+/* ===== CRONÔMETRO DE FECHAMENTO (planilha: aba Remoto, bloco 27) =====
+   Só MOSTRA a contagem no topo, entre o selo ABERTO e o horário.
+   Não bloqueia pedidos nem muda o estado da loja. Cada linha da planilha liga/desliga uma parte.
+   Prévia: abra o site com ?previa=1 no fim do endereço (mostra mesmo fora do horário). */
+const CRON_PREV=/[?&]previa=1(?:&|$)/.test(location.search);
+const CRON_AN={PULSAR:'an-pulsar',BRILHO:'an-brilho',PISCAR:'an-piscar'};
+const CRON_FM={PILULA:'f-pilula',CARTAO:'f-cartao',QUADRADO:'f-quadrado'};
+/* número da planilha dentro de um limite; vazio/DESATIVADO = padrão */
+function cronNum(k,d,lo,hi){const n=parseFloat(String(kv(k)).replace(',','.'));return isNaN(n)?d:Math.min(hi,Math.max(lo,n))}
+/* próxima ocorrência de uma data/hora (dd/mm/aaaa hh:mm) ou de um horário (hh:mm) a partir de agora */
+function cronNext(v){const x=pdt(v,1);if(x!=null)return x;const t=tm(v);if(t==null)return null;const n=new Date(),c=new Date(n.getFullYear(),n.getMonth(),n.getDate(),Math.floor(t/60),t%60).getTime();return c>Date.now()?c:c+864e5}
+/* fechamento automático: fim da janela aberta agora (Loja, Horários, Programação) ou o próximo FECHAR da Programação */
+function cronAutoEnd(now){
+  const d=new Date(now),m=d.getHours()*60+d.getMinutes(),dw=d.getDay(),mid=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),c=[];
+  const s=sd(dw);
+  if(s.o&&s.a!==s.f){if(s.a<s.f){if(m>=s.a&&m<s.f)c.push(mid+s.f*6e4)}else if(m>=s.a)c.push(mid+864e5+s.f*6e4)}
+  const y=sd((dw+6)%7);if(y.o&&y.a>y.f&&m<y.f)c.push(mid+y.f*6e4);
+  const L=K.loja_status;
+  if(L&&(L.i||L.f||L.d)&&winAny(L,0,1440)){const f=cronNext(L.f);if(f!=null)c.push(f)}
+  PRG.forEach(x=>{if(!prgOn(x)||(x.t||'loja')!=='loja')return;
+    if(x.a==='ABRIR'&&winAny(x,0,1440)){const f=cronNext(x.f);if(f!=null)c.push(f)}
+    if(x.a==='FECHAR'){const i=cronNext(x.i);if(i!=null)c.push(i)}});
+  const ok=c.filter(t=>t>now);return ok.length?Math.min(...ok):null;
+}
+/* hora do fechamento conforme a linha "de onde vem a hora do fechamento" */
+function cronTarget(now){
+  const o=K.cron_fechamento,s=pl(o&&o.st);
+  if(s==='MANUAL'){const t=cronNext((o.v||'').trim());return t!=null&&t>now?t:null}
+  return cronAutoEnd(now);
+}
+/* liga/desliga: ATIVADO sempre · AUTOMÁTICO só com a loja aberta · PROGRAMADO só dentro de INÍCIO/FIM/DIAS */
+function cronOn(){return !!(K.cron_ativo&&K.cron_ativo.st&&actSch('cron_ativo'))}
+function cronFmt(ms){const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return (h?h+':'+p(m):p(m))+':'+p(x)}
+function cronTick(){
+  const el=$('cron');if(!el)return;
+  const pv=CRON_PREV,mins=cronNum('cron_minutos',30,1,120),win=mins*6e4,now=Date.now();
+  let show=false,left=0;
+  if(pv){left=win-(now%win);show=true}              /* prévia: conta de 30:00 até 00:00 em loop */
+  else if(cronOn()&&isOpen()){const t=cronTarget(now);if(t!=null){left=t-now;show=left>0&&left<=win}}
+  if(!show){el.hidden=true;return}
+  const urgMin=cronNum('cron_urgente_min',5,1,60),urg=left<=urgMin*6e4;
+  el.hidden=false;
+  el.classList.toggle('urg',urg);
+  $('cronP').hidden=!pv;
+  $('cronL').textContent=kv('cron_texto')||'⏰ Fechamos em';
+  $('cronT').textContent=cronFmt(left);
+  $('cronM').textContent=(urg&&kv('cron_urgente_texto'))||kv('cron_mensagem')||'';
+  const bg=hx(kv('cron_cor_fundo')),tx=hx(kv('cron_cor_texto')),ug=hx(kv('cron_cor_urgente'))||'#C00000';
+  el.style.backgroundColor=urg?ug:(bg||'');
+  el.style.color=tx||'';
+  el.style.setProperty('--cron-z',cronNum('cron_tamanho',100,80,130)/100);
+  el.classList.remove('an-pulsar','an-brilho','an-piscar');const an=CRON_AN[pl(kv('cron_animacao'))];if(an)el.classList.add(an);
+  el.classList.remove('f-pilula','f-cartao','f-quadrado');el.classList.add(CRON_FM[pl(kv('cron_formato'))]||'f-pilula');
+}
+try{cronTick()}catch(e){console.warn('cronômetro',e)}
+setInterval(()=>{try{cronTick()}catch(e){}},1000);
+</script>
 </body>
 </html>
